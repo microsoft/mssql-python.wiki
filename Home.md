@@ -1,7 +1,7 @@
 Welcome to the mssql-python wiki!
 
 # Table of Contents
-- [Installation](https://github.com/microsoft/mssql-python/wiki/Installation)
+- [Installation Guide](https://github.com/microsoft/mssql-python/wiki/Installation)
 - [Get Started](https://github.com/microsoft/mssql-python/wiki/Get-Started)
   - *An external link was removed to protect your privacy.*
   - *An external link was removed to protect your privacy.*
