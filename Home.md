@@ -8,5 +8,5 @@ Welcome to the mssql-python wiki!
   - *An external link was removed to protect your privacy.*
 - [Connecting Application to SQL Database](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database)
   - *An external link was removed to protect your privacy.*
-- [Python Database APIs](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database)
+- [Python Database APIs](https://github.com/microsoft/mssql-python/wiki/Python-Database-APIs)
   - [Connecton]()
