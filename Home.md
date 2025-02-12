@@ -6,7 +6,7 @@ Welcome to the mssql-python wiki!
   - *An external link was removed to protect your privacy.*
   - *An external link was removed to protect your privacy.*
   - *An external link was removed to protect your privacy.*
-- [Connection to SQL Database]
+- [Connection to SQL Database](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database)
   - *An external link was removed to protect your privacy.*
   - *An external link was removed to protect your privacy.*
   - *An external link was removed to protect your privacy.*
