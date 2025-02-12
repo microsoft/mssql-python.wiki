@@ -10,6 +10,6 @@ Welcome to the mssql-python wiki!
   - *An external link was removed to protect your privacy.*
 - [Python Database APIs and Objects](https://github.com/microsoft/mssql-python/wiki/Python-Database-APIs)
   - [Connecton](https://github.com/microsoft/mssql-python/wiki/Connection)
-  - [Cursor](https://github.com/microsoft/mssql-python/wiki/Connection)
-  - [Row]()
-  - [Exceptions]()
+  - [Cursor](https://github.com/microsoft/mssql-python/wiki/Cursor)
+  - [Row](https://github.com/microsoft/mssql-python/wiki/Row)
+  - [Exceptions](https://github.com/microsoft/mssql-python/wiki/Exception)
