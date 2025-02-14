@@ -39,9 +39,10 @@ myvenv\Scripts\activate
 ```
 This should show a (myvenv) prefix in the command prompt.
 
-3. Set Connection String as ENV variable (replace with your server details) For Windows:
+3. Set Connection String as ENV variable (replace with your server details) 
+_The following example demonstrates connection string for Azure SQL Database._
 ```python
-set DB_CONNECTION_STRING=SERVER=tcp:sample.database.windows.net,1433;DATABASE=sample;UID=sample;PWD=sample;Encrypt=yes;
+set DB_CONNECTION_STRING=SERVER=tcp:sample.database.windows.net,1433;DATABASE=<your_databasename>;UID=<your_userid>;PWD=<your_password>;Encrypt=yes;
 ```
 **Using EntraID Authentication**
 
