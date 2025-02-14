@@ -29,37 +29,22 @@ _**Common Troubleshooting**_
 ## Install using pip
 _Steps (1) and (2) are optional for Windows and can be skipped._
 
-1. Create a virtual environment Open the command prompt in your folder and run below (replace python3 with python in case of error): 
+1. Create a virtual environment
+ Open command prompt, switch to your working directory and run below (replace python3 with python in case of error): 
 ```python
 python3 -m venv myvenv
 ```
-2. Activate the virtual environment For Windows:
+2. Activate the virtual environment:
 ```python
 myvenv\Scripts\activate
 ```
 This should show a prefix (myvenv) in the command prompt.
 
-3. Set Connection String as ENV variable (replace with your server details) 
-_The following example demonstrates connection string for Azure SQL Database._
-```python
-set DB_CONNECTION_STRING=SERVER=tcp:sample.database.windows.net,1433;DATABASE=<your_databasename>;UID=<your_userid>;PWD=<your_password>;Encrypt=yes;
-```
-**Using EntraID Authentication**
-
-In the server string, use ```Authentication=ActiveDirectoryPassword;``` to use EntraID UID and Password (applicable for all platforms).
-
-For Windows only, use ```Authentication=ActiveDirectoryInteractive;``` to use interactive MFA.
-
-4. Run pip install to install the package in your environment
+3. Install mssql-python using pip install to install the package in your environment
 ```python
 pip install mssql-python --upgrade
 ```
 _Use --upgrade to keep it updated to the latest version._
-
-5. Run the main\sample scripts for test
-```python
-python main.py
-```
 
 
 
