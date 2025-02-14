@@ -16,15 +16,15 @@ Post installation, Disable path length limit and then close.
 * Verify the installation by running `python --version` on command prompt. It should show the current version.
 
 ***
-**Common troubleshooting**
+_**Common Troubleshooting**_
 
-_If Windows Store opens up the Python 3.13 page, then click on Get button._
-
-_If you encounter the_ `python is not recognized` _error, please refer to online resources for instructions on how to manually add Python to your PATH._
+* If Windows Store opens up the Python 3.13 page, then click on Get button.
+* If you encounter the `python is not recognized` error, please refer to online resources for instructions on how to manually add Python to your PATH.
 ***
 
 
-# Package installation Steps
+
+# Package Installation Steps
 
 ## Install using pip
 _Steps (1) and (2) are optional for Windows and can be skipped._
@@ -37,7 +37,7 @@ python3 -m venv myvenv
 ```python
 myvenv\Scripts\activate
 ```
-This should show a (myvenv) prefix in the command prompt.
+This should show a prefix (myvenv) in the command prompt.
 
 3. Set Connection String as ENV variable (replace with your server details) 
 _The following example demonstrates connection string for Azure SQL Database._
