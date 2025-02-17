@@ -59,12 +59,12 @@ steps:
 ```
 
 ### Steps Explanation
-**Use Python 3.x:** This step sets up Python 3.x on the build agent and adds it to the system path.
+1. **Use Python 3.x:** This step sets up Python 3.x on the build agent and adds it to the system path.
 
-**Install Dependencies:** This step upgrades pip and installs the necessary build tools (setuptools, wheel, and build).
+2. **Install Dependencies:** This step upgrades pip and installs the necessary build tools (setuptools, wheel, and build).
 
-**Build Package and Confirm Wheel Creation:** This step purges the pip cache, builds the package, and confirms the creation of the wheel file. If the wheel file is not found, the build process exits with an error.
+3. **Build Package and Confirm Wheel Creation:** This step purges the pip cache, builds the package, and confirms the creation of the wheel file. If the wheel file is not found, the build process exits with an error.
 
-**Publish Artifact:** This step publishes the built package (wheel file) as a build artifact, making it available for download.
+4. **Publish Artifact:** This step publishes the built package (wheel file) as a build artifact, making it available for download.
 
-**ESRP Release:** This step releases the package using ESRP. It includes various inputs such as the connected service name, key vault name, authentication certificate name, signing certificate name, client ID, intent, content type, content source, folder location, and other necessary details. The release process waits for completion and specifies the owners and approvers.
+5. **ESRP Release:** This step releases the package using ESRP. It includes various inputs such as the connected service name, key vault name, authentication certificate name, signing certificate name, client ID, intent, content type, content source, folder location, and other necessary details. The release process waits for completion and specifies the owners and approvers.
