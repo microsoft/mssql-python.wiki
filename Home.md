@@ -10,7 +10,7 @@ Welcome to the mssql-python wiki!
   - [Row](https://github.com/microsoft/mssql-python/wiki/Row)
   - [Exceptions](https://github.com/microsoft/mssql-python/wiki/Exception)
 - [Data Type Conversions](https://github.com/microsoft/mssql-python/wiki/Data-Type-Conversion)
-- [Database Transactions](https://github.com/mkleehammer/pyodbc/wiki/Database-Transaction-Management)
+- [Database Transactions](https://github.com/microsoft/mssql-python/wiki/Database-Transaction-Management)
 - [Calling Stored Procedures](https://github.com/microsoft/mssql-python/wiki/Calling-Stored-Procedures)
 - [Build mssql-python From Source](https://github.com/microsoft/mssql-python/wiki/Build-From-Source)
 - [Deploying Release](https://github.com/microsoft/mssql-python/wiki/Deploy-Release)
