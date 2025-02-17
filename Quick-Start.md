@@ -65,7 +65,7 @@ The fetchall() function is used to retrieve all remaining rows from the result s
 
 
 ```python
-cursor.execute("select col_1, col_2 from T1")
+cursor.execute("SELECT col_1, col_2 FROM T1")
 rows = cursor.fetchall()
 for row in rows:
     print(row.col_1, row.col_2)
@@ -82,20 +82,18 @@ mssql-python supports the use of parameters in SQL queries by using question mar
 
 ```python
 cursor.execute("""
-    select col1_1, col_2 from T1 where col_predicate < ? and bill_overdue = ? """, datetime.date(2001, 1, 1), 'y')
+    SELECT col1_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ? """
+    ,2024, 'y')
 ```
 
-This is safer than putting the values into the string because the parameters are passed to the database separately, protecting against SQL injection attacks. It is also more efficient if you execute the same SQL repeatedly with different parameters. The SQL will be "prepared" only once. (pyodbc keeps only the last prepared statement, so if you switch between statements, each will be prepared multiple times.)
+Using this method is safer than embedding the values directly into the SQL string because the parameters are sent to the database separately, which helps protect against SQL injection attacks. Additionally, it is more efficient when executing the same SQL statement multiple times with different parameters, as the SQL statement will be prepared only once. Additionally, only the most recent prepared statement is kept, therefore, if you execute different SQL statements alternatively, each one will need to be prepared again.
 
-The Python DB API specifies that parameters should be passed as a sequence, so this is also supported by pyodbc:
+The Python DB API specifies that parameters may be provided as sequence, in the example mentioned below, the parameters are passed as a list:
 
 ```python
 cursor.execute("""
-    select user_id, user_name
-      from users
-     where last_logon < ?
-       and bill_overdue = ?
-""", [datetime.date(2001, 1, 1), 'y'])
+    SELECT col1_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ? """
+    ,[2024, 'y'])
 ```
 
 ### Inserting Data
