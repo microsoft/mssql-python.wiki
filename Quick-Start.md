@@ -22,7 +22,7 @@ cursor = conn.cursor()
 
 ## Reading Data Using SELECT
  
-SQL statements are executed through the Cursor's execute() function. When a SELECT statement returns rows, one of the Cursor's fetch functions can be used to retrieve those records. The following fetch functions are currently supported: fetchone(), fetchall(), and fetchmany(). If there are no rows, fetchone() will return None, while fetchall() and fetchmany() will return empty lists.
+SQL statements are executed through the Cursor's `execute()` function. When a SELECT statement returns rows, one of the Cursor's fetch functions can be used to retrieve those records. The following fetch functions are currently supported: `fetchone()`, `fetchall()`, and `fetchmany()`. If there are no rows, `fetchone()` will return None, while `fetchall()` and `fetchmany()` will return empty lists.
 
 ```python
 cursor.execute("SELECT col1, col2 FROM T1")
@@ -48,7 +48,7 @@ print('name:', row.col_1)       # access by name
 
 ### Fetchone Method - fetchone()
 
-The fetchone() function fetch the next row of a query result set, returning a single sequence, or None when no more data is available. 
+The `fetchone()` function fetch the next row of a query result set, returning a single sequence, or None when no more data is available. 
 
 ```python
 while True:
@@ -61,7 +61,7 @@ while True:
 
 ### Fetchall Method - fetchall()
 
-The fetchall() function is used to retrieve all remaining rows from the result set of a query. When called, it returns these rows as a list of sequences, typically a list of tuples. Each tuple represents a row from the result set, with each element in the tuple corresponding to a column in that row. 
+The `fetchall()` function is used to retrieve all remaining rows from the result set of a query. When called, it returns these rows as a list of sequences, typically a list of tuples. Each tuple represents a row from the result set, with each element in the tuple corresponding to a column in that row. 
 
 
 ```python
@@ -71,14 +71,14 @@ for row in rows:
     print(row.col_1, row.col_2)
 ```
 
-Since fetchall() retrieves all remaining rows at once, it stores them in memory. This means that if the result set is very large, it could consume a significant amount of memory, potentially leading to memory exhaustion. Therefore, it's important to be cautious when using fetchall() with large datasets.
+Since `fetchall()` retrieves all remaining rows at once, it stores them in memory. This means that if the result set is very large, it could consume a significant amount of memory, potentially leading to memory exhaustion. Therefore, it's important to be cautious when using `fetchall()` with large datasets.
 
-If there are no rows left to fetch, fetchall() will return an empty list. This can be useful for checking if the query returned any results without having to handle None values.
+If there are no rows left to fetch, `fetchall()` will return an empty list. This can be useful for checking if the query returned any results without having to handle None values.
 
 
 ### Parameters
 
-mssql-python supports the use of parameters in SQL queries by using question marks as placeholders as per DBAPI specifications. You can provide the values for these placeholders by passing them after the SQL statement:
+mssql-python supports the use of parameters in SQL queries by using question marks `?` as placeholders as per DBAPI specifications. You can provide the values for these placeholders by passing them after the SQL statement:
 
 ```python
 cursor.execute("""
@@ -100,7 +100,7 @@ cursor.execute("""
 
 ### Insert Records
 
-To insert data, provide the SQL insert statement to the cursor.execute() method, along with any required parameters.
+To insert data, provide the SQL insert statement to the `execute()` method, along with any required parameters.
 
 _Adhoc Insert:_
 
@@ -117,7 +117,7 @@ conn.commit()
 
 ### Update and Delete Records
 
-To update and delete the records in the database, provide the SQL insert statement to the cursor.execute() method, along with any required parameters.
+To update and delete the records in the database, provide the SQL insert statement to the `execute()` method, along with any required parameters.
 
 _Update Statement:_
 
@@ -135,7 +135,7 @@ conn.commit()
 
 ### Rowcount
 
-According to DBAPI specifications, rowcount is a read-only attribute that indicates the number of rows affected by the last execute() call, whether it's a SELECT or DML statement. You can access this information using the Cursor's rowcount attribute. Since the execute() method always returns the cursor, you might see code that directly uses this attribute.
+According to DBAPI specifications, `rowcount` is a read-only attribute that indicates the number of rows affected by the last `execute()` call, whether it's a SELECT or DML statement. You can access this information using the Cursor's `rowcount` attribute. Since the `execute()` method always returns the cursor, you might see code that directly uses this attribute.
 
 ```python
 cursor.execute("UPDATE T1 SET col_1 = ? WHERE col_2 = ?", 'iPhone', 'Apple')
@@ -152,11 +152,11 @@ conn.commit()
 
 Autocommit mode determines whether each SQL statement is immediately committed to the database or if you must explicitly commit changes. When autocommit is enabled, every change you make to the database is instantly saved. When it is disabled, any changes remain pending until you call commit. This allows for transactions that can be rolled back on errors. Autocommit is commonly set during connection initialization or updated at runtime if your application workflow requires fine-grained transaction control. 
 
-By default, the connection is initialized with autocommit set to True. This means that each SQL statement is committed immediately. If you need transactional control (i.e., the ability to roll back), set autocommit to False and call the commit or rollback methods explicitly. 
+By default, the connection is initialized with `autocommit` set to True. This means that each SQL statement is committed immediately. If you need transactional control (i.e., the ability to roll back), set autocommit to False and call the commit or rollback methods explicitly. 
 
-It is important to know that you must call conn.commit() when autocommit is set to False. If you don't your changes will not be saved.
+It is important to know that you must call `conn.commit()` when `autocommit` is set to False. If you don't your changes will not be saved.
 
-To retrieve the current mode use the autocommit property. To set or change the current mode, use setautocommit() function.   
+To retrieve the current mode use the `autocommit` property. To set or change the current mode, use `setautocommit()` function.   
 
 ```python
 conn = Connection("Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection=yes;", autocommit=True)
