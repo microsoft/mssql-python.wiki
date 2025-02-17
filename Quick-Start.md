@@ -47,10 +47,11 @@ print('name:', row[1])          # access by column index (zero-based)
 print('name:', row.col_1)       # access by name
 ```
 
-The fetchone() function returns None when all rows have been retrieved.
+The fetchone() function fetch the next row of a query result set, returning a single sequence, or None when no more data is available. 
 
 ```python
 while True:
+    # fetch the next row from the query result set. If there are no more rows to fetch, row will be None.
     row = cursor.fetchone()
     if not row:
         break
