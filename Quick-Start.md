@@ -39,13 +39,14 @@ print("Rows:", rows)
 
 In the following sample, row objects can be accessed both by column index and by column name, providing flexibility in handling query results. Essentially, row objects are similar to tuples but provide additional functionality by allowing access to columns by their names. 
 
-
 ```python
 cursor.execute("select col_1, col_2 from T1")
 row = cursor.fetchone()
 print('name:', row[1])          # access by column index (zero-based)
 print('name:', row.col_1)       # access by name
 ```
+
+### Fetchone Method - fetchone()
 
 The fetchone() function fetch the next row of a query result set, returning a single sequence, or None when no more data is available. 
 
@@ -57,6 +58,8 @@ while True:
         break
     print('id:', row.col_1)
 ```
+
+### Fetchall Method - fetchall()
 
 The fetchall() function is used to retrieve all remaining rows from the result set of a query. When called, it returns these rows as a list of sequences, typically a list of tuples. Each tuple represents a row from the result set, with each element in the tuple corresponding to a column in that row. 
 
@@ -72,32 +75,14 @@ Since fetchall() retrieves all remaining rows at once, it stores them in memory.
 
 If there are no rows left to fetch, fetchall() will return an empty list. This can be useful for checking if the query returned any results without having to handle None values.
 
-If you are going to process the rows one at a time, you can use the cursor itself as an iterator:
 
-```python
-cursor.execute("select col_1, col_2 from T1"):
-for row in cursor:
-    print(row.col_1, row.col_2)
-```
+### Parameters
 
-or just:
-
-```python
-for row in cursor.execute("select col_1, col_2 from T1"):
-    print(row.col_1, row.col_2)
-```
-
-#### Parameters
-
-ODBC supports parameters using a question mark as a place holder in the SQL. You provide the values for the question marks by passing them after the SQL:
+mssql-python supports the use of parameters in SQL queries by using question marks as placeholders as per DBAPI specifications. You can provide the values for these placeholders by passing them after the SQL statement:
 
 ```python
 cursor.execute("""
-    select user_id, user_name
-      from users
-     where last_logon < ?
-       and bill_overdue = ?
-""", datetime.date(2001, 1, 1), 'y')
+    select col1_1, col_2 from T1 where col_predicate < ? and bill_overdue = ? """, datetime.date(2001, 1, 1), 'y')
 ```
 
 This is safer than putting the values into the string because the parameters are passed to the database separately, protecting against SQL injection attacks. It is also more efficient if you execute the same SQL repeatedly with different parameters. The SQL will be "prepared" only once. (pyodbc keeps only the last prepared statement, so if you switch between statements, each will be prepared multiple times.)
