@@ -96,42 +96,63 @@ cursor.execute("""
     ,[2024, 'y'])
 ```
 
-### Inserting Data
+### DML Operations
 
-To insert data, pass the insert SQL to Cursor execute(), along with any parameters necessary:
+#### Insert Records
 
-```python
-cursor.execute("insert into products(id, name) values ('pyodbc', 'awesome library')")
-cnxn.commit()
-```
+To insert data, provide the SQL insert statement to the cursor.execute() method, along with any required parameters.
 
-or, parameterized:
+_Adhoc Insert:_
 
 ```python
-cursor.execute("insert into products(id, name) values (?, ?)", 'pyodbc', 'awesome library')
-cnxn.commit()
+cursor.execute("INSERT INTO T1(ID, CITY) VALUES (1, 'SEATTLE')")
+conn.commit()
 ```
-
-Note the calls to cnxn.commit(). You must call commit (or set `autocommit` to True on the connection) otherwise your changes will be lost!
-
-### Updating and Deleting
-
-Updating and deleting work the same way, pass the SQL to execute. However, you often want to know how many records were affected when updating and deleting, in which case you can use the Cursor rowcount attribute:
+_Parameterised Insert:_
 
 ```python
-cursor.execute("delete from products where id <> ?", 'pyodbc')
-print(cursor.rowcount, 'products deleted')
-cnxn.commit()
+cursor.execute("INSERT INTO PRODUCTS(ID, NAME) VALUES (?, ?)", 1, 'SEATTLE')
+conn.commit()
 ```
 
-Since execute() always returns the cursor, you will sometimes see code like this (notice `.rowcount` on the end).
+#### Update and Delete Records
+
+To update and delete the records in the database, provide the SQL insert statement to the cursor.execute() method, along with any required parameters.
+
+_Update Statement:_
 
 ```python
-deleted = cursor.execute("delete from products where id <> 'pyodbc'").rowcount
-cnxn.commit()
+cursor.execute("UPDATE T1 SET col_1 = ? WHERE col_2 = ?", 'iPhone', 'Apple')
+conn.commit()
 ```
 
-Note the calls to cnxn.commit(). You must call commit (or set `autocommit` to True on the connection) otherwise your changes will be lost!
+_DELETE Statement:_
+
+```python
+cursor.execute("DELETE FROM T1 WHERE col_1 <> ?", 'Apple')
+conn.commit()
+```
+
+#### Rowcount
+
+According to DBAPI specifications, rowcount is a read-only attribute that indicates the number of rows affected by the last execute() call, whether it's a SELECT or DML statement. You can access this information using the Cursor's rowcount attribute. Since the execute() method always returns the cursor, you might see code that directly uses this attribute.
+
+```python
+cursor.execute("UPDATE T1 SET col_1 = ? WHERE col_2 = ?", 'iPhone', 'Apple')
+print(cursor.rowcount, 'Table Updated')
+conn.commit()
+```
+
+```python
+deleted = cursor.execute("DELETE FROM T1 WHERE col_1 <> 'Apple'").rowcount
+conn.commit()
+```
+
+#### Autocommit
+
+
+Be sure to call conn.commit(). If you don't, or if you haven't set autocommit to True on the connection, your changes will not be saved!
+
 
 ### Tips and Tricks
 
