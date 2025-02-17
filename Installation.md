@@ -40,7 +40,7 @@ myvenv\Scripts\activate
 ```
 This should show a prefix (myvenv) in the command prompt.
 
-### 3. Install mssql-python using pip install to install the package in your environment
+### 3. Install mssql-python using pip install
 ```python
 pip install mssql-python --upgrade
 ```
