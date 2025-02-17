@@ -18,7 +18,7 @@ conn = Connection(conn_str)
 # Connection object will return cursor
 cursor = conn.cursor()
 ```
-> There are lots of options when connecting the database through connect() method. Refer to Connecting to Databases section for more details.
+> TODO: There are lots of options when connecting the database through connect() method. Refer to Connecting to Databases section for more details.
 
 ## Reading Data Using SELECT
  
