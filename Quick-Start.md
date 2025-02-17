@@ -37,7 +37,7 @@ rows = cursor.fetchall()
 print("Rows:", rows)
 ```
 
-In the following sample, row objects can be accessed both by column index and by column name, providing flexibility in handling query results. Essentially, row objects are used, which are similar to tuples but provide additional functionality by allowing access to columns by their names. 
+In the following sample, row objects can be accessed both by column index and by column name, providing flexibility in handling query results. Essentially, row objects are similar to tuples but provide additional functionality by allowing access to columns by their names. 
 
 
 ```python
