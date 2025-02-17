@@ -8,7 +8,7 @@ The Row object in the mssql-python module represents a single row of data retrie
 ### Usage
 **Creating a Row Object**
 The Row object is created by the cursor when fetching data from a query. You do not need to create Row objects manually.
-```
+```py
 from mssql_python import connect
 
 # Establish a connection
@@ -29,14 +29,14 @@ You can access the data in a Row object using either the column names or the col
 
 **By Column Name** <br>
 Note: This will not work if the column name is an invalid Python label (e.g. contains a space or is a Python reserved word)
-```
+```py
 # Access data by column name
 employee_id = row.EmployeeID
 employee_name = row.EmployeeName
 ```
 
 **By Index**
-```
+```py
 # Access data by index
 employee_id = row[0]
 employee_name = row[1]
@@ -44,7 +44,7 @@ employee_name = row[1]
 
 **Iterating Over Columns**<br>
 You can iterate over the columns in a Row object to access all the data.
-```
+```py
 # Iterate over columns
 for column in row:
     print(column)
