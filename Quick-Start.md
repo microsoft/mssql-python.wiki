@@ -96,9 +96,9 @@ cursor.execute("""
     ,[2024, 'y'])
 ```
 
-### DML Operations
+## DML Operations
 
-#### Insert Records
+### Insert Records
 
 To insert data, provide the SQL insert statement to the cursor.execute() method, along with any required parameters.
 
@@ -115,7 +115,7 @@ cursor.execute("INSERT INTO PRODUCTS(ID, NAME) VALUES (?, ?)", 1, 'SEATTLE')
 conn.commit()
 ```
 
-#### Update and Delete Records
+### Update and Delete Records
 
 To update and delete the records in the database, provide the SQL insert statement to the cursor.execute() method, along with any required parameters.
 
@@ -133,7 +133,7 @@ cursor.execute("DELETE FROM T1 WHERE col_1 <> ?", 'Apple')
 conn.commit()
 ```
 
-#### Rowcount
+### Rowcount
 
 According to DBAPI specifications, rowcount is a read-only attribute that indicates the number of rows affected by the last execute() call, whether it's a SELECT or DML statement. You can access this information using the Cursor's rowcount attribute. Since the execute() method always returns the cursor, you might see code that directly uses this attribute.
 
@@ -148,7 +148,7 @@ deleted = cursor.execute("DELETE FROM T1 WHERE col_1 <> 'Apple'").rowcount
 conn.commit()
 ```
 
-#### Autocommit
+### Autocommit
 
 
 Be sure to call conn.commit(). If you don't, or if you haven't set autocommit to True on the connection, your changes will not be saved!
