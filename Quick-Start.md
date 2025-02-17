@@ -78,7 +78,7 @@ If there are no rows left to fetch, `fetchall()` will return an empty list. This
 
 
 
-### Fetchmany Method - fetchmany()
+### Fetchmany Method - fetchmany(size)
 
 The `fetchmany()` function is used to retrieve a specified number of rows from the result set of a query. When called, it returns these rows as a list of sequences, typically a list of tuples. Each tuple represents a row from the result set, with each element in the tuple corresponding to a column in that row. If no rows are left, it returns an empty list.
 
