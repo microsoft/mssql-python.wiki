@@ -72,9 +72,6 @@ Since fetchall() retrieves all remaining rows at once, it stores them in memory.
 
 If there are no rows left to fetch, fetchall() will return an empty list. This can be useful for checking if the query returned any results without having to handle None values.
 
-The performance of fetchall() can be influenced by the arraysize attribute of the cursor. The arraysize attribute determines the number of rows to fetch at a time from the database server. Adjusting this attribute can help optimize the performance of the fetchall() operation, especially when dealing with large result sets.
-
-
 If you are going to process the rows one at a time, you can use the cursor itself as an iterator:
 
 ```python
