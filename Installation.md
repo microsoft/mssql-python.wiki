@@ -29,18 +29,18 @@ _**Common Troubleshooting**_
 ## Install using pip
 _Steps (1) and (2) are optional for Windows and can be skipped._
 
-1. Create a virtual environment
- Open command prompt, switch to your working directory and run below (replace python3 with python in case of error): 
+### 1. Create a virtual environment
+Open command prompt, switch to your working directory and run below (replace python3 with python in case of error): 
 ```python
 python3 -m venv myvenv
 ```
-2. Activate the virtual environment:
+### 2. Activate the virtual environment:
 ```python
 myvenv\Scripts\activate
 ```
 This should show a prefix (myvenv) in the command prompt.
 
-3. Install mssql-python using pip install to install the package in your environment
+### 3. Install mssql-python using pip install to install the package in your environment
 ```python
 pip install mssql-python --upgrade
 ```
