@@ -20,6 +20,7 @@ cursor = conn.cursor()
 ```
 > TODO: There are lots of options when connecting the database through connect() method. Refer to Connecting to Databases section for more details.
 
+
 ## Reading Data Using SELECT
  
 SQL statements are executed through the Cursor's `execute()` function. When a SELECT statement returns rows, one of the Cursor's fetch functions can be used to retrieve those records. The following fetch functions are currently supported: `fetchone()`, `fetchall()`, and `fetchmany()`. If there are no rows, `fetchone()` will return None, while `fetchall()` and `fetchmany()` will return empty lists.
@@ -46,6 +47,7 @@ print('name:', row[1])          # access by column index (zero-based)
 print('name:', row.col_1)       # access by name
 ```
 
+
 ### Fetchone Method - fetchone()
 
 The `fetchone()` function fetch the next row of a query result set, returning a single sequence, or None when no more data is available. 
@@ -58,6 +60,7 @@ while True:
         break
     print('id:', row.col_1)
 ```
+
 
 ### Fetchall Method - fetchall()
 
@@ -76,14 +79,48 @@ Since `fetchall()` retrieves all remaining rows at once, it stores them in memor
 If there are no rows left to fetch, `fetchall()` will return an empty list. This can be useful for checking if the query returned any results without having to handle None values.
 
 
+
+### Fetchmany Method - fetchmany()
+
+The `fetchmany()` function is used to retrieve a specified number of rows from the result set of a query. When called, it returns these rows as a list of sequences, typically a list of tuples. Each tuple represents a row from the result set, with each element in the tuple corresponding to a column in that row. If no rows are left, it returns an empty list.
+
+`fetchmany()` accepts `size` as its parameter. `size` defines the maximum number of rows to return. If the `size` parameter is not provided, it defaults to the value of the `arraysize` attribute, which can be modified to control the number of rows fetched by default. 
+
+The `arraysize` attribute is defined in the Cursor class. It defaults to 1 and can be changed to specify how many rows should be returned by `fetchmany()` if no explicit `size` is provided in `fetchmany()`.
+
+```python
+cursor.execute("SELECT col_1, col_2 FROM T1")
+
+rows = cursor.fetchmany(size=10)
+for row in rows:
+    print(row.col_1, row.col_2)
+```
+In this example, fetchmany(size=10) retrieves up to 10 rows from the result set. The size parameter specifies the maximum number of rows to fetch. If fewer than size rows are available, fetchmany() will return only the available rows.
+
+
+```python
+cursor.execute("SELECT col_1, col_2 FROM T1")
+
+# Change the default fetch size
+cursor.arraysize = 5
+
+rows = cursor.fetchmany()
+for row in rows:
+    print(row.col_1, row.col_2)
+```
+
+In this example, `fetchmany()` retrieves up to 5 rows from the result set. The `size` parameter is not defined, however, `arrarysize` specifies the maximum number of rows to fetch which is 5.
+
+You can use fetchmany() in a loop to process large result sets in manageable chunks. This approach allows you to handle large datasets without loading the entire result set into memory at once.
+
+
+
 ### Parameters
 
 mssql-python supports the use of parameters in SQL queries by using question marks `?` as placeholders as per DBAPI specifications. You can provide the values for these placeholders by passing them after the SQL statement:
 
 ```python
-cursor.execute("""
-    SELECT col1_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ? """
-    ,2024, 'y')
+cursor.execute("""SELECT col1_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ? """,2024, 'y')
 ```
 
 Using this method is safer than embedding the values directly into the SQL string because the parameters are sent to the database separately, which helps protect against SQL injection attacks. Additionally, it is more efficient when executing the same SQL statement multiple times with different parameters, as the SQL statement will be prepared only once. Additionally, only the most recent prepared statement is kept, therefore, if you execute different SQL statements alternatively, each one will need to be prepared again.
@@ -91,10 +128,9 @@ Using this method is safer than embedding the values directly into the SQL strin
 The Python DB API specifies that parameters may be provided as sequence, in the example mentioned below, the parameters are passed as a list:
 
 ```python
-cursor.execute("""
-    SELECT col1_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ? """
-    ,[2024, 'y'])
+cursor.execute("""SELECT col1_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ? """,[2024, 'y'])
 ```
+
 
 ## DML Operations
 
@@ -102,18 +138,19 @@ cursor.execute("""
 
 To insert data, provide the SQL insert statement to the `execute()` method, along with any required parameters.
 
-_Adhoc Insert:_
+_Adhoc Insert Statement:_
 
 ```python
 cursor.execute("INSERT INTO T1(ID, CITY) VALUES (1, 'SEATTLE')")
 conn.commit()
 ```
-_Parameterised Insert:_
+_Parameterised Insert Statement:_
 
 ```python
 cursor.execute("INSERT INTO PRODUCTS(ID, NAME) VALUES (?, ?)", 1, 'SEATTLE')
 conn.commit()
 ```
+
 
 ### Update and Delete Records
 
@@ -133,6 +170,7 @@ cursor.execute("DELETE FROM T1 WHERE col_1 <> ?", 'Apple')
 conn.commit()
 ```
 
+
 ### Rowcount
 
 According to DBAPI specifications, `rowcount` is a read-only attribute that indicates the number of rows affected by the last `execute()` call, whether it's a SELECT or DML statement. You can access this information using the Cursor's `rowcount` attribute. Since the `execute()` method always returns the cursor, you might see code that directly uses this attribute.
@@ -147,6 +185,7 @@ conn.commit()
 deleted = cursor.execute("DELETE FROM T1 WHERE col_1 <> 'Apple'").rowcount
 conn.commit()
 ```
+
 
 ### Autocommit
 
