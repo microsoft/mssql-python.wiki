@@ -150,94 +150,18 @@ conn.commit()
 
 ### Autocommit
 
+Autocommit mode determines whether each SQL statement is immediately committed to the database or if you must explicitly commit changes. When autocommit is enabled, every change you make to the database is instantly saved. When it is disabled, any changes remain pending until you call commit. This allows for transactions that can be rolled back on errors. Autocommit is commonly set during connection initialization or updated at runtime if your application workflow requires fine-grained transaction control. 
 
-Be sure to call conn.commit(). If you don't, or if you haven't set autocommit to True on the connection, your changes will not be saved!
+By default, the connection is initialized with autocommit set to True. This means that each SQL statement is committed immediately. If you need transactional control (i.e., the ability to roll back), set autocommit to False and call the commit or rollback methods explicitly. 
 
+It is important to know that you must call conn.commit() when autocommit is set to False. If you don't your changes will not be saved.
 
-### Tips and Tricks
-
-#### Quotes
-
-Since single quotes are valid in SQL, use double quotes to surround your SQL:
+To retrieve the current mode use the autocommit property. To set or change the current mode, use setautocommit() function.   
 
 ```python
-deleted = cursor.execute("delete from products where id <> 'pyodbc'").rowcount
+conn = Connection("Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection=yes;", autocommit=True)
+print("Default autocommit:", conn.autocommit)    # True by default
+conn.setautocommit(False)                        # Switch to manual commit mode
+deleted = cursor.execute("DELETE FROM T1 WHERE col_1 <> 'Apple'").rowcount
+conn.commit()                                    # Commit the statement, else changes will be lost
 ```
-
-It's also worthwhile considering using 'raw' strings for your SQL to avoid any inadvertent escaping (unless you really do want to specify control characters):
-
-```python
-cursor.execute("delete from products where name like '%bad\name%'")   # Python will convert \n to 'new line'!
-cursor.execute(r"delete from products where name like '%bad\name%'")  # no escaping
-```
-
-#### Naming Columns
-
-Some databases (e.g. SQL Server) do not generate column names for calculated fields, e.g. `COUNT(*)`. In that case you can either access the column by its index, or use an alias on the column (i.e. use the "as" keyword).
-
-```python
-row = cursor.execute("select count(*) as user_count from users").fetchone()
-print('%s users' % row.user_count)
-```
-
-#### Formatting Long SQL Statements
-
-Long SQL statements are best encapsulated using the triple-quote string format. Doing so does create a string with lots of blank space on the left, but whitespace should be ignored by database SQL engines. If you still want to remove the blank space on the left, you can use the [`dedent()`](https://docs.python.org/3/library/textwrap.html#textwrap.dedent) function in the built-in `textwrap` module. For example:
-
-```python
-import textwrap
-sql = textwrap.dedent("""
-    select p.date_of_birth,
-           p.email,
-           a.city
-    from person as p
-    left outer join address as a on a.address_id = p.address_id
-    where p.status = 'active'
-      and p.name = ?
-""")
-rows = cursor.execute(sql, 'John Smith').fetchall()
-```
-
-#### fetchval
-
-If you are selecting a single value you can use the `fetchval` convenience method.  If the statement generates a row, it returns the value of the first column of the first row.  If there are no rows, None is returned:
-
-```python
-maxid = cursor.execute("select max(id) from users").fetchval()
-```
-
-Most databases support COALESCE or ISNULL which can be used to convert NULL to a hardcoded value, but note that this will *not* cause a row to be returned if the SQL returns no rows.  That is, COALESCE is great with aggregate functions like max or count, but `fetchone` is better when attempting to retrieve the value from a particular row:
-
-``` python
-cursor.execute("select coalesce(max(id), 0) from users").fetchone()[0]
-cursor.execute("select coalesce(count(*), 0) from users").fetchone()[0]
-```
-
-However, `fetchval` is a better choice if the statement can return an empty set:
-
-``` python
-# Careful!
-cursor.execute("""
-    select create_timestamp
-    from photos
-    where user_id = 1
-    order by create_timestamp desc
-    limit 1
-""").fetchone()[0]
-
-# Preferred
-cursor.execute("""
-    select create_timestamp
-    from photos
-    where user = 1
-    order by create_timestamp desc
-    limit 1
-""").fetchval()
-```
-
-The first example will raise an exception if there are no rows for user_id 1.  The `fetchone()`
-call returns None.  Python then attempts to apply `[0]` to the result (`None[0]`) which is not
-valid.
-
-The `fetchval` method was created just for this situation - it will detect the fact that there
-are no rows and will return None.
