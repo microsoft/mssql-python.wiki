@@ -37,13 +37,14 @@ rows = cursor.fetchall()
 print("Rows:", rows)
 ```
 
-Row objects are similar to tuples, but they also allow access to columns by name:
+In the following sample, row objects can be accessed both by column index and by column name, providing flexibility in handling query results. Essentially, row objects are used, which are similar to tuples but provide additional functionality by allowing access to columns by their names. 
+
 
 ```python
-cursor.execute("select user_id, user_name from users")
+cursor.execute("select col_1, col_2 from T1")
 row = cursor.fetchone()
 print('name:', row[1])          # access by column index (zero-based)
-print('name:', row.user_name)   # access by name
+print('name:', row.col_1)       # access by name
 ```
 
 The fetchone() function returns None when all rows have been retrieved.
