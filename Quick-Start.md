@@ -55,17 +55,17 @@ while True:
     row = cursor.fetchone()
     if not row:
         break
-    print('id:', row.user_id)
+    print('id:', row.col_1)
 ```
 
 The fetchall() function is used to retrieve all remaining rows from the result set of a query. When called, it returns these rows as a list of sequences, typically a list of tuples. Each tuple represents a row from the result set, with each element in the tuple corresponding to a column in that row. 
 
 
 ```python
-cursor.execute("select user_id, user_name from users")
+cursor.execute("select col_1, col_2 from T1")
 rows = cursor.fetchall()
 for row in rows:
-    print(row.user_id, row.user_name)
+    print(row.col_1, row.col_2)
 ```
 
 Since fetchall() retrieves all remaining rows at once, it stores them in memory. This means that if the result set is very large, it could consume a significant amount of memory, potentially leading to memory exhaustion. Therefore, it's important to be cautious when using fetchall() with large datasets.
@@ -75,16 +75,16 @@ If there are no rows left to fetch, fetchall() will return an empty list. This c
 If you are going to process the rows one at a time, you can use the cursor itself as an iterator:
 
 ```python
-cursor.execute("select user_id, user_name from users"):
+cursor.execute("select col_1, col_2 from T1"):
 for row in cursor:
-    print(row.user_id, row.user_name)
+    print(row.col_1, row.col_2)
 ```
 
 or just:
 
 ```python
-for row in cursor.execute("select user_id, user_name from users"):
-    print(row.user_id, row.user_name)
+for row in cursor.execute("select col_1, col_2 from T1"):
+    print(row.col_1, row.col_2)
 ```
 
 #### Parameters
