@@ -40,7 +40,9 @@ In the following sample, row objects can be accessed both by column index and by
 
 ```python
 cursor.execute("select col_1, col_2 from T1")
+
 row = cursor.fetchone()
+
 print('name:', row[1])          # access by column index (zero-based)
 print('name:', row.col_1)       # access by name
 ```
@@ -67,6 +69,7 @@ The `fetchall()` function is used to retrieve all remaining rows from the result
 
 ```python
 cursor.execute("SELECT col_1, col_2 FROM T1")
+
 rows = cursor.fetchall()
 for row in rows:
     print(row.col_1, row.col_2)
@@ -89,7 +92,9 @@ The `arraysize` attribute is defined in the Cursor class. It defaults to 1 and c
 ```python
 cursor.execute("SELECT col_1, col_2 FROM T1")
 
+# Set the number of rows fetched using size parameter
 rows = cursor.fetchmany(size=10)
+
 for row in rows:
     print(row.col_1, row.col_2)
 ```
@@ -99,7 +104,7 @@ In this example, fetchmany(size=10) retrieves up to 10 rows from the result set.
 ```python
 cursor.execute("SELECT col_1, col_2 FROM T1")
 
-# Change the default fetch size
+# Change the default fetch size using arrarysize
 cursor.arraysize = 5
 
 rows = cursor.fetchmany()
@@ -140,12 +145,14 @@ _Adhoc Insert Statement:_
 
 ```python
 cursor.execute("INSERT INTO T1(ID, CITY) VALUES (1, 'SEATTLE')")
+
 conn.commit()
 ```
 _Parameterised Insert Statement:_
 
 ```python
 cursor.execute("INSERT INTO PRODUCTS(ID, NAME) VALUES (?, ?)", 1, 'SEATTLE')
+
 conn.commit()
 ```
 
@@ -158,6 +165,7 @@ _Update Statement:_
 
 ```python
 cursor.execute("UPDATE T1 SET col_1 = ? WHERE col_2 = ?", 'iPhone', 'Apple')
+
 conn.commit()
 ```
 
@@ -165,6 +173,7 @@ _DELETE Statement:_
 
 ```python
 cursor.execute("DELETE FROM T1 WHERE col_1 <> ?", 'Apple')
+
 conn.commit()
 ```
 
@@ -175,12 +184,15 @@ According to DBAPI specifications, `rowcount` is a read-only attribute that indi
 
 ```python
 cursor.execute("UPDATE T1 SET col_1 = ? WHERE col_2 = ?", 'iPhone', 'Apple')
+
 print(cursor.rowcount, 'Table Updated')
+
 conn.commit()
 ```
 
 ```python
 deleted = cursor.execute("DELETE FROM T1 WHERE col_1 <> 'Apple'").rowcount
+
 conn.commit()
 ```
 
@@ -197,8 +209,15 @@ To retrieve the current mode use the `autocommit` property. To set or change the
 
 ```python
 conn = Connection("Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection=yes;", autocommit=True)
-print("Default autocommit:", conn.autocommit)    # True by default
-conn.setautocommit(False)                        # Switch to manual commit mode
+
+# True by default
+print("Default autocommit:", conn.autocommit)    
+
+# Switch to manual commit mode
+conn.setautocommit(False)
+                        
 deleted = cursor.execute("DELETE FROM T1 WHERE col_1 <> 'Apple'").rowcount
-conn.commit()                                    # Commit the statement, else changes will be lost
+
+# Commit the statement, else changes will be lost
+conn.commit()                                    
 ```
