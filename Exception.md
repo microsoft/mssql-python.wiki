@@ -28,7 +28,7 @@ For instance, a primary key violation (attempting to insert a duplicate key) wil
 
 ### Example Usage
 Here is an example demonstrating how to use the custom exceptions in the mssql-python module:
-```
+```py
 from mssql_python import connect
 from mssql_python.exceptions import DatabaseError, InterfaceError
 
