@@ -11,7 +11,7 @@ from mssql_python import connect
 conn_str = "SERVER=<your_server_name>;DATABASE=<your_database_name>;UID=<your_user_name>;PWD=<your_password>;Encrypt=yes;"
 
 # Create connection object
-conn = Connection(conn_str)
+conn = connect(conn_str)
 
 # Connection object will return cursor
 cursor = conn.cursor()
@@ -208,7 +208,7 @@ It is important to know that you must call `conn.commit()` when `autocommit` is 
 To retrieve the current mode use the `autocommit` property. To set or change the current mode, use `setautocommit()` function.   
 
 ```python
-conn = Connection("Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection=yes;", autocommit=True)
+conn = connect("Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection=yes;", autocommit=True)
 
 # True by default
 print("Default autocommit:", conn.autocommit)    
