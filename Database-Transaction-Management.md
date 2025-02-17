@@ -5,7 +5,7 @@ For those familiar with databases, the concept of transactions is fundamental. A
 In the mssql-python module, the default behavior is autocommit mode, meaning that each SQL statement is automatically committed to the database as soon as it is executed. This simplifies the process for straightforward operations but is not suitable for complex transactions that need to be managed as a single unit of work.
 
 ### Example of Autocommit Mode
-```
+```py
 from mssql_python import connect
 
 # Establish a connection
@@ -25,7 +25,7 @@ For scenarios requiring more control, you can disable autocommit mode and manage
 
 ### Disabling Autocommit
 To disable autocommit, set the autocommit attribute of the connection object to False.
-```
+```py
 from mssql_python import connect
 
 # Establish a connection
@@ -49,7 +49,7 @@ conn.close()
 
 ### Rolling Back Transactions
 If an error occurs during a transaction, you can roll back the changes to maintain data integrity.
-```
+```py
 from mssql_python import connect
 
 try:
@@ -80,7 +80,7 @@ finally:
 ### Database Transactions in mssql-python
 When using mssql-python with autocommit=False, you do not explicitly open a database transaction in your Python code. Instead, a transaction is implicitly started when a Connection object is created. This transaction is then either committed or rolled back by calling commit() or rollback(), respectively. After committing or rolling back, a new transaction is implicitly started. SQL statements are executed using the Cursor.execute() function. For example, the following SQL:
 
-```
+```sql
 BEGIN TRANSACTION
   UPDATE T1 SET ...
   DELETE FROM T1 WHERE ...
@@ -93,7 +93,7 @@ COMMIT TRANSACTION
 ```
 
 In Python would be:
-```
+```py
 conn = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;', autocommit=False)
 cursor = conn.cursor()
 cursor.execute("UPDATE T1 SET ...")
@@ -110,7 +110,7 @@ As you can see, no database transaction is explicitly opened, but they are expli
 ### Cursors Do NOT Control Database Transactions
 It is important to understand that database transactions are managed through connections, not cursors. Cursors are simply tools to execute SQL statements and manage their results. Transactions are committed or rolled back at the connection level. While there is a commit() function on the Cursor object, it merely calls commit() on the cursor's parent Connection object. When commit() is called on a connection, all updates from all cursors on that connection are committed together. For example:
 
-```
+```py
 conn = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;', autocommit=False)
 
 # Create two cursors on the same connection
@@ -131,7 +131,7 @@ conn.close()
 
 ### Concurrent Database Transactions
 If you need separate concurrent transactions, you will likely need to create a separate connection object for each transaction. For example:
-```
+```py
 # Create two connections (with cursors), one for each transaction
 conn1 = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;', autocommit=False)
 cursor1 = conn1.cursor()
