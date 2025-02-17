@@ -58,7 +58,8 @@ while True:
     print('id:', row.user_id)
 ```
 
-The fetchall() function returns all remaining rows in a list. Bear in mind those rows will all be stored in memory so if there a lot of rows, you may run out of memory. If there are no rows, an empty list is returned.
+The fetchall() function is used to retrieve all remaining rows from the result set of a query. When called, it returns these rows as a list of sequences, typically a list of tuples. Each tuple represents a row from the result set, with each element in the tuple corresponding to a column in that row. 
+
 
 ```python
 cursor.execute("select user_id, user_name from users")
@@ -66,6 +67,13 @@ rows = cursor.fetchall()
 for row in rows:
     print(row.user_id, row.user_name)
 ```
+
+Since fetchall() retrieves all remaining rows at once, it stores them in memory. This means that if the result set is very large, it could consume a significant amount of memory, potentially leading to memory exhaustion. Therefore, it's important to be cautious when using fetchall() with large datasets.
+
+If there are no rows left to fetch, fetchall() will return an empty list. This can be useful for checking if the query returned any results without having to handle None values.
+
+The performance of fetchall() can be influenced by the arraysize attribute of the cursor. The arraysize attribute determines the number of rows to fetch at a time from the database server. Adjusting this attribute can help optimize the performance of the fetchall() operation, especially when dealing with large result sets.
+
 
 If you are going to process the rows one at a time, you can use the cursor itself as an iterator:
 
