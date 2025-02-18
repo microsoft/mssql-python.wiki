@@ -41,5 +41,29 @@ print("Number of rows updated:", cursor.rowcount)   # e.g., 2
 
 The arraysize attribute governs how many rows are returned when you call fetchmany() without explicitly stating the number of rows to fetch. By default, arraysize is set to 1, meaning fetchmany() will retrieve a single row per call if no size parameter is passed. You can change this value to optimize data retrieval in situations where you know you will need multiple rows, for example, setting arraysize = 10 to bring in ten rows at a time. This dynamic batch-fetch capability can help tailor performance by trading off memory usage against the number of round trips made to the database engine. By adjusting arraysize, you enable more efficient retrieval patterns based on your application’s particular data-handling needs.
 
+```python
+cursor.execute("SELECT col_1, col_2 FROM T1")
+
+# Set the number of rows fetched using size parameter
+rows = cursor.fetchmany(size=10)
+
+for row in rows:
+    print(row.col_1, row.col_2)
+```
+
+In this example, fetchmany(size=10) retrieves up to 10 rows from the result set. The size parameter specifies the maximum number of rows to fetch. If fewer than size rows are available, fetchmany() will return only the available rows.
+
+```python
+cursor.execute("SELECT col_1, col_2 FROM T1")
+
+# Change the default fetch size using arrarysize
+cursor.arraysize = 5
+
+rows = cursor.fetchmany()
+for row in rows:
+    print(row.col_1, row.col_2)
+```
+In this example, fetchmany() retrieves up to 5 rows from the result set. The size parameter is not defined, however, arrarysize specifies the maximum number of rows to fetch which is 5.
+
 
 
