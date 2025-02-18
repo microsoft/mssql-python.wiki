@@ -66,4 +66,52 @@ for row in rows:
 In this example, fetchmany() retrieves up to 5 rows from the result set. The size parameter is not defined, however, arrarysize specifies the maximum number of rows to fetch which is 5.
 
 
+## Methods
 
+
+### close()
+
+Closes the cursor immediately and frees the associated resources.
+Once closed, the cursor cannot be used again for additional SQL statements or fetch operations.
+
+### execute(operation, parameters, use_prepare) 
+
+Prepares and executes a SQL statement (e.g., SELECT, INSERT, DELETE, UPDATE).
+operation is a string containing SQL; parameters is an optional tuple/list of parameter values.
+If use_prepare is True, it optimizes repeated executions by preparing the statement once.
+If reset_cursor is True, it frees and reinitializes the statement handle before running a new query.
+
+
+### executemany(operation, seq_of_parameters: list)
+
+Repeatedly executes the same SQL statement for each sequence of parameters provided.
+Useful for bulk operations like inserting multiple rows with a single query template.
+Updates rowcount to reflect total rows affected across all parameter sets.
+
+
+### fetchone()
+
+Fetches the next row of the result as a tuple.
+Returns None if there are no more rows.
+Raises an error if the command executed does not return rows (e.g., an INSERT without a RETURNING clause).
+
+
+### fetchmany(size)
+
+Returns up to size rows (packaged as tuples) from the current result set.
+Defaults to self.arraysize if size is omitted.
+Returns an empty list if no more rows are available.
+
+
+### fetchall()
+
+Returns all remaining rows of the result as a list of tuples.
+Returns an empty list if there are no rows left to retrieve.
+If the statement executed does not produce rows, this will raise an error.
+
+
+### nextset()
+
+Advances the cursor to the next result set if the executed statement returns multiple sets of results.
+Returns True if another result set is available, or False/None otherwise.
+If no more result sets exist, fetching methods will not return additional rows.
