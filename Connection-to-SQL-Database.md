@@ -1,6 +1,6 @@
 # Connecting to SQL Server Database
 
-`mssql-python` provides a straightforward interface to create a new connection to a database by calling the `connect()` function, which returns an instance of the Connection class. This Connection class manages all aspects of interacting with the database, including establishing a session with SQL Server, controlling transactions by committing or rolling back changes, and closing the connection when finished. 
+`mssql-python` provides a straightforward interface to create a new connection to a database by calling the `connect()` function, which returns an instance of the [Connection Class](https://github.com/microsoft/mssql-python/wiki/Connection). This Connection class manages all aspects of interacting with the database, including establishing a session with SQL Server, controlling transactions by committing or rolling back changes, and closing the connection when finished. 
 
 The connection string traditionally indicates the database server, the specific database to connect to, driver settings, and security details (e.g., Trusted Connection). `mssql-python` make it very simple to give the connection attributes to connect to the server and database.  
 
