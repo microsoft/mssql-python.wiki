@@ -1,10 +1,10 @@
 The mssql-python module does not currently implement the optional .callproc method. 
-However, it supports calling stored procedures using the ODBC {CALL ...} escape sequence. This method allows you to execute stored procedures with or without parameters.
+However, it supports calling stored procedures using {CALL ...} escape sequence. This method allows you to execute stored procedures with or without parameters.
 
 ### Calling Stored Procedures
 ### No Parameters
 To call a stored procedure named usp_NoParameters that does not require any parameters, you can use the following code:
-```
+```python
 from mssql_python import connect
 
 # Establish a connection
@@ -22,17 +22,17 @@ conn.close()
 
 ### Input Parameters
 To call a stored procedure that takes input parameters, you can pass the parameters as a tuple:
-```
+```python
 params = (42, "Arthur")
 cursor.execute("{CALL usp_UpdateName (?,?)}", params)
 ```
 
 ### Output Parameters and Return Values
-The mssql-python module supports retrieving output parameters and return values from stored procedures. The specific method will depend on what your particular ODBC driver supports. For Microsoft's ODBC drivers for SQL Server, you can use an "anonymous code block" to execute the stored procedure and then select the output parameters and/or return values.
+The mssql-python module supports retrieving output parameters and return values from stored procedures. You can use an "anonymous code block" to execute the stored procedure and then select the output parameters and/or return values.
 
 ### Example with Output Parameters
 Consider the following SQL Server stored procedure:
-```
+```sql
 CREATE PROCEDURE [dbo].[example_procedure] 
     @input_param nvarchar(max) = N'', 
     @output_param nvarchar(max) OUTPUT
@@ -57,7 +57,7 @@ END
 
 You can call this stored procedure and retrieve the output parameter in Python as follows:
 
-```
+```python
 sql = """\
 SET NOCOUNT ON;
 DECLARE @out nvarchar(max);
@@ -77,7 +77,7 @@ while True:
 
 This will produce the following output:
 
-```
+```python
 [('Result set 1, row 1', ), ('Result set 1, row 2', )]
 [('Result set 2, row 1', ), ('Result set 2, row 2', )]
 [('Output: You provided "Hello, World!".', )]
@@ -88,7 +88,7 @@ Notice that the result sets created by the stored procedure are returned first, 
 ### Example with Return Values
 For a SQL Server stored procedure with a return value, you can use a similar approach:
 
-```
+```python
 sql = """\
 SET NOCOUNT ON;
 DECLARE @return_value int;
