@@ -46,13 +46,7 @@ In this release, it is recommended to use only the specified attributes as other
 
 
 
-
-
-
-
-
-
-Following are the methods and attributes exposed through `Connection Class`:
+Following are the methods and attributes exposed through [Connection Class](https://github.com/microsoft/mssql-python/wiki/Connection):
 
 ## connect() Method
 
