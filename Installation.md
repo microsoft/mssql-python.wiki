@@ -42,10 +42,9 @@ This should show a prefix (myvenv) in the command prompt.
 
 ### 3. Install mssql-python using pip install
 ```python
-pip install mssql-python --upgrade
+pip install mssql-python
 ```
-_Use --upgrade to keep it updated to the latest version._
-
+_The current stable version is 0.1.3 (alpha release)_
 
 
 
