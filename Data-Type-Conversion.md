@@ -4,7 +4,7 @@ The following table explains how Python objects passed to Cursor.execute() as pa
 
 | Description      | Python Datatype       | ODBC Datatype                        |
 |------------------|-----------------------|--------------------------------------|
-| null             | None                  | SQL_VARCHAR (1)                                  |
+| null             | None                  | SQL_VARCHAR                                 |
 | boolean          | bool                  | BIT                                  |
 | integer          | int                   | SQL_TINYINT, SQL_SMALLINT, SQL_INTEGER, SQL_BIGINT                           |
 | floating point   | float                 | SQL_DOUBLE                          |
@@ -16,7 +16,6 @@ The following table explains how Python objects passed to Cursor.execute() as pa
 | timestamp        | datetime.datetime     | SQL_TYPE_TIMESTAMP                   |
 | UUID / GUID      | uuid.UUID             | SQL_GUID                             |
 
-1. If the driver supports it, SQLDescribeParam is used to determine the appropriate type. If it is not supported, SQL_VARCHAR is used.
 
 **SQL Values Received from the Database**<br>
 The following table describes how database results are converted to Python objects.
