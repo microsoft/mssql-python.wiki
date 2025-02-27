@@ -10,7 +10,7 @@ The following table explains how Python objects passed to Cursor.execute() as pa
 | floating point   | float                 | SQL_DOUBLE                          |
 | decimal          | decimal.Decimal       | SQL_NUMERIC                          |
 | string           | str                   | SQL_VARCHAR or SQL_LONGVARCHAR |
-| binary           | bytes, bytearray      | SQL_VARBINARY or SQL_LONGVARBINARY |
+| binary           | bytes, bytearray      | SQL_BINARY or SQL_VARBINARY |
 | date             | datetime.date         | SQL_TYPE_DATE                        |
 | time             | datetime.time         | SQL_TYPE_TIME                        |
 | timestamp        | datetime.datetime     | SQL_TYPE_TIMESTAMP                   |
