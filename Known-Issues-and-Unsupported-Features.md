@@ -16,7 +16,7 @@ Streaming of input/output parameters and fetched result sets is currently not su
 ### 3. Fetching Parameter Restrictions
 * SQL LOB Types (VARCHAR(MAX)/NVARCHAR(MAX)/VARBINARY(MAX)): Fetching entries from these columns whose size exceeds 4096 characters is not supported.
 
-* ODBC LOB Types LONGVARCHAR(TEXT)/LONGNVARCHAR(NTEXT)/LONGVARBINARY(IMAGE) Columns: Fetching entries from these columns, if entry size is less than 1GB, will be slow.
+* ODBC LOB Types LONGVARCHAR(text)/LONGNVARCHAR(ntext)/LONGVARBINARY(image) Columns: Fetching entries from these columns, if entry size is less than 1GB, will be slow.
 
 **Note**: The restrictions on fetching large entries will be addressed in the beta release when streaming support is added.
 
