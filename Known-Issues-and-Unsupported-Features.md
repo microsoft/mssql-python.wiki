@@ -37,8 +37,8 @@ More nuanced exception classes, error messages, and log levels will be introduce
 
 3. SQL Data Types:
     
-    Datetime2 (only microsec is supported), Uniqueidentifier, Money, Smallmoney, Cursor, geography 1, geometry 1, Hierarchyid, Json, Vector, Rowversion, 
-    sql_variant, Table, Xml
+    Datetime2 (only microsecond precision is supported), datetimeoffset, uniqueidentifier, money, smallmoney, cursor, geography, geometry, hierarchyid, json, vector, rowversion, 
+    sql_variant, table, xml
 
 4. Connection String Parameters:
    
