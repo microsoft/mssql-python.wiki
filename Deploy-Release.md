@@ -1,5 +1,5 @@
 ### Overview
-This document outlines the release process for the mssql-python module. The process involves setting up a build environment, installing dependencies, building the package, confirming the creation of the wheel file, publishing the build artifacts, and releasing the package using ESRP (Enterprise Software Release Process).
+This document outlines the release process for the `mssql-python` module. The process involves setting up a build environment, installing dependencies, building the package, confirming the creation of the wheel file, publishing the build artifacts, and releasing the package using ESRP (Enterprise Software Release Process).
 
 ### Pipeline Configuration
 The following pipeline configuration is used to automate the release process for the mssql-python module on an Ubuntu environment. The pipeline includes steps for setting up Python, installing dependencies, building the package, confirming the wheel file creation, publishing the artifacts, and releasing the package.
