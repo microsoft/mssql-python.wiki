@@ -1,22 +1,22 @@
 # Known Issues
 
-We are actively working on resolving the known issues and aim to address them in future updates to enhance the overall functionality and performance of the driver. We welcome contributions from the community and invite you to join us in improving this project.
+We are actively working on resolving the known issues and aim to address them in future updates to enhance the overall functionality and performance of the driver. While we welcome contributions from the community, we kindly request potential contributors to wait for a few weeks as we prepare to open the project for community involvement. Stay tuned for updates, and we look forward to your participation in improving this project soon.
 
 ### 1. Streaming Support
 Streaming of input/output parameters and fetched result sets is currently not supported.
 
 ### 2. Query Parameters Restrictions
-* VARCHAR Parameters: Strings with size greater than 8192 (8k) are not supported.
-* NVARCHAR Parameters: Strings with size greater than 4096 (4k) are not supported.
+* Non-Unicode (VARCHAR) Parameters: Strings with size greater than 8192 (8k) are not supported.
+* Unicode (NVARCHAR) Parameters: Strings with size greater than 4096 (4k) are not supported.
 * NULL/None Values in Binary Columns: Adding NULL/None values to binary columns using parameter markers is not supported.
   * Example: `cursor.execute("INSERT INTO my_table (binary_column) VALUES (?)", None)`
 
 **Note**: The restrictions on VARCHAR and NVARCHAR parameters will be addressed in the beta release when streaming support is added.
 
 ### 3. Fetching Parameter Restrictions
-* SQL LOB Types (VARCHAR(MAX)/NVARCHAR(MAX)/VARBINARY(MAX)): Fetching entries from these columns whose size exceeds 4096 characters is not supported.
+* LOB Types VARCHAR(MAX)/NVARCHAR(MAX)/VARBINARY(MAX): Fetching entries from these columns whose size exceeds 4096 characters is not supported.
 
-* ODBC LOB Types LONGVARCHAR(text)/LONGNVARCHAR(ntext)/LONGVARBINARY(image) Columns: Fetching entries from these columns, if entry size is less than 1GB, will be slow.
+* LOB Types text/ ntext / image: Fetching entries from these columns, if entry size is less than 1GB, will be slow.
 
 **Note**: The restrictions on fetching large entries will be addressed in the beta release when streaming support is added.
 
