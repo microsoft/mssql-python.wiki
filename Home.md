@@ -2,7 +2,7 @@ Welcome to the mssql-python wiki!
 
 # Table of Contents
 - [Installation Guide](https://github.com/microsoft/mssql-python/wiki/Installation)
-- [Known Issues](https://github.com/microsoft/mssql-python/wiki/Known-Issues)
+- [Known Issues and Unsupported Features](https://github.com/microsoft/mssql-python/wiki/Known-Issues-and-Unsupported-Features)
 - [Quick Start](https://github.com/microsoft/mssql-python/wiki/Quick-Start)
 - [Connecting Application to SQL Database](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database)
 - [Python Database APIs and Objects](https://github.com/microsoft/mssql-python/wiki/Python-Database-APIs)
