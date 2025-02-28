@@ -1,6 +1,6 @@
 # Stored Procedure Execution
 
-The mssql-python module does not currently implement the `callproc()` method contrary to DBAPI specifications. However, it supports calling stored procedures using `{CALL ...}` escape sequence within `execute()` function. This method allows you to execute stored procedures with or without parameters.
+The mssql-python module does not currently implement the `callproc()` method contrary to DBAPI specifications. Please see _[Known Issues and Unsupported Features](https://github.com/microsoft/mssql-python/wiki/Known-Issues-and-Unsupported-Features#unsupported-features)_. However, it supports calling stored procedures using `{CALL ...}` escape sequence within `execute()` function. This method allows you to execute stored procedures with or without parameters.
 
 ## Calling Stored Procedures
 
