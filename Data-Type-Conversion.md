@@ -27,13 +27,13 @@ The following table describes how database results are converted to Python objec
 | integers           | SQL_TINYINT, SQL_SMALLINT, SQL_INTEGER, SQL_BIGINT | int                          |
 | floating point     | SQL_REAL, SQL_FLOAT, SQL_DOUBLE           | float                        |
 | decimal, numeric   | SQL_DECIMAL, SQL_NUMERIC                  | decimal.Decimal              |
-| 1-byte text        | SQL_CHAR                                  | str via UTF-8 (1)            |
-| 2-byte text        | SQL_WCHAR                                 | str via UTF-16LE (1)         |
+| 1-byte text        | SQL_CHAR                                  | str via UTF-8            |
+| 2-byte text        | SQL_WCHAR                                 | str via UTF-16LE         |
 | binary             | SQL_BINARY, SQL_VARBINARY                 | bytes                        |
 | date               | SQL_TYPE_DATE                             | datetime.date                |
 | time               | SQL_TYPE_TIME                             | datetime.time                |
 | timestamp          | SQL_TIMESTAMP                             | datetime.datetime            |
-| UUID / GUID        | SQL_GUID                                  | str or uuid.UUID (2)         |
+| UUID / GUID        | SQL_GUID                                  | str or uuid.UUID         |
 
 
 
