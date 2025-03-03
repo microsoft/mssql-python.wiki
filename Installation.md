@@ -44,7 +44,6 @@ This should show a prefix (myvenv) in the command prompt.
 ```python
 pip install mssql-python
 ```
-_The current stable version is 0.1.3 (alpha release)_
 
 
 
