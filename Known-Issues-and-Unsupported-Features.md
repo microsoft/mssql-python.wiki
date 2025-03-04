@@ -1,6 +1,5 @@
 _**We are actively working on resolving the known issues and aim to address them in future updates to enhance the overall functionality and performance of the driver. While we welcome contributions from the community, we kindly request potential contributors to wait for a few weeks as we prepare to open the project for community involvement. Stay tuned for updates, and we look forward to your participation in improving this project soon.**_
 
-#
 
 # Known Issues
 
