@@ -1,7 +1,7 @@
 ### Overview
 This guide provides step-by-step instructions for building the mssql-python module from source. The process involves setting up a build environment, installing dependencies, compiling the source code, running tests, and publishing the build artifacts. 
 
-### Steps Explanation
+### Steps
 1. **Use Python 3.13:** This step sets up Python 3.13 on the build agent. It also adds Python to the system path and uses a GitHub token to download the new Python version.
 
 2. **Install Dependencies:** This step upgrades pip and installs the required dependencies listed in the requirements.txt file.
