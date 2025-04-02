@@ -5,7 +5,7 @@
 Provide a connection string to the mssql-python `connect()` method to get a connection object. After establishing the connection, you can request a cursor from it.
 
 ```python
-from mssql_python import connect
+import mssql_python
 
 # Specify connection string
 conn_str = "SERVER=<your_server_name>;DATABASE=<your_database_name>;UID=<your_user_name>;PWD=<your_password>;Encrypt=yes;"
