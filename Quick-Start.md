@@ -11,7 +11,7 @@ import mssql_python
 conn_str = "SERVER=<your_server_name>;DATABASE=<your_database_name>;UID=<your_user_name>;PWD=<your_password>;Encrypt=yes;"
 
 # Create connection object
-conn = connect(conn_str)
+conn = mssql_python.connect(conn_str)
 
 # Connection object will return cursor
 cursor = conn.cursor()
