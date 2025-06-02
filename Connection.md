@@ -84,3 +84,37 @@ conn.commit()
 ```
 
 
+## Connection Pooling
+Connecting to a database server typically consists of several time-consuming steps. A physical channel such as a socket or a named pipe must be established, the initial handshake with the server must occur, the connection string information must be parsed, the connection must be authenticated by the server, checks must be run for enlisting in the current transaction, and so on.
+In practice, most applications use only one or a few different configurations for connections. This means that during application execution, many identical connections will be repeatedly opened and closed. To minimize the cost of opening connections, `mssql_python` uses an optimization technique called `connection pooling`.
+
+Now, `mssql_python` driver provides built-in support for `connection pooling`, which helps improve performance and scalability by reusing active database connections instead of creating a new connection for every request.
+This document describes how you can **configure** and use it effectively.
+
+### **Enabling Pooling**
+You can enable pooling globally using the `pooling()` API before making any connections:
+```python
+import mssql_python
+
+# Enabling pooling here with a maximum of 100 connections
+# and idle timeout of 600 seconds (10 minutes)
+mssql_python.pooling(max_size=100, idle_timeout=600)
+```
+
+* This call is `optional` - pooling is disabled by default.  
+* Once enabled, pooling applies to all subsequent connections made via `mssql_python.connect()`.
+* Pooling must be enabled before establishing a connection. It has no effect if called after connections are already created.
+
+### **Parameters**
+* `max_size (int)` – Maximum number of pooled connections per unique connection string.  
+* `idle_timeout (int)` – Time (in seconds) after which idle connections are evicted from the pool.  
+
+### **Benefits**
+* Faster performance for applications making frequent connections. 
+* Reduced load on the database server. 
+* Transparent and compatible with the standard DBAPI interface. 
+
+**Note:** 
+Connection pooling in mssql_python works consistently across all SQL Server-based environments, including Azure SQL Database, Azure SQL Managed Instance, and SQL Server (on-premises or in virtual machines (VMs)). The pooling mechanism is entirely client-side and functions identically across these platforms. However, service-specific factors can influence pooling efficiency: Azure SQL Database enforces connection limits based on the selected service tier (e.g., Basic, Standard, Premium), while Azure SQL Managed Instance ties connection limits to the instance's allocated resources, such as vCores and memory. In contrast, SQL Server on VMs has no enforced limits beyond hardware and licensing constraints, offering the most flexibility
+
+
