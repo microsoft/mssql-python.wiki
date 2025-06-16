@@ -81,6 +81,28 @@ operation is a string containing SQL; parameters is an optional tuple/list of pa
 If use_prepare is True, it optimizes repeated executions by preparing the statement once.
 If reset_cursor is True, it frees and reinitializes the statement handle before running a new query.
 
+```python
+SQL_STATEMENT = """
+INSERT SalesLT.Product (
+Name, 
+ProductNumber, 
+StandardCost, 
+ListPrice, 
+SellStartDate
+) OUTPUT INSERTED.ProductID 
+VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+"""
+
+cursor.execute(
+    SQL_STATEMENT,
+    (
+        f'Example Product {productNumber}', 
+        f'EXAMPLE-{productNumber}', 
+        100,
+        200
+    )
+)
+```
 
 ### executemany(operation, seq_of_parameters: list)
 
@@ -95,6 +117,31 @@ Fetches the next row of the result as a tuple.
 Returns None if there are no more rows.
 Raises an error if the command executed does not return rows (e.g., an INSERT without a RETURNING clause).
 
+```python
+SQL_STATEMENT = """
+INSERT SalesLT.Product (
+Name, 
+ProductNumber, 
+StandardCost, 
+ListPrice, 
+SellStartDate
+) OUTPUT INSERTED.ProductID 
+VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+"""
+
+cursor.execute(
+    SQL_STATEMENT,
+    (
+        f'Example Product {productNumber}', 
+        f'EXAMPLE-{productNumber}', 
+        100,
+        200
+    )
+)
+
+resultId = cursor.fetchone()
+print(f"Inserted Product ID : {resultId}")
+```
 
 ### fetchmany(size)
 
