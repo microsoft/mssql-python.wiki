@@ -34,7 +34,7 @@ In this release, it is recommended to use only the specified attributes as other
 
 * **TrustServerCertificate**: When used with Encrypt, enables encryption using a self-signed server certificate without validation.
 
-* **Authentication**: Sets the authentication mode to use when connecting to SQL Server (e.g., "SqlPassword", "ActiveDirectoryIntegrated").
+* **Authentication**: Sets the authentication mode to use when connecting to SQL Server (`SqlPassword`, `ActiveDirectoryPassword`, `ActiveDirectoryIntegrated`, `ActiveDirectoryInteractive`, `ActiveDirectoryMsi`, `ActiveDirectoryServicePrincipal`). The `mssql-python` driver uses the same connection string attributes as the ODBC driver. See [Using Microsoft Entra ID with the ODBC Driver](https://learn.microsoft.com/en-us/sql/connect/odbc/using-azure-active-directory?view=sql-server-ver17#new-andor-modified-dsn-and-connection-string-keywords) for more details on authentication.
 
 * **Application Name**: The name of the application calling SQLDriverConnect.
 
