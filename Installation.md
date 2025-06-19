@@ -41,11 +41,15 @@ myvenv\Scripts\activate
 This should show a prefix (myvenv) in the command prompt.
 
 ### 3. Install mssql-python using pip install
+**On Windows**
 ```python
 pip install mssql-python
 ```
-
-
+**On MacOS**
+```python
+brew install openssl
+pip install mssql-python
+```
 
 
 
