@@ -3,7 +3,7 @@
 ## Windows
 
 ### Install Python
-Minimum supported version required for Python is version 3.13. 
+Minimum supported version required for Python is version 3.10. 
 
 * Download the latest version of Python 3 from the [official Python website](https://www.python.org/downloads/).
 
