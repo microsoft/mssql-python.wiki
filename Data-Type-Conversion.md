@@ -2,6 +2,7 @@
 **Python Parameters Sent to the Database**<br>
 The following table explains how Python objects passed to Cursor.execute() as parameters are formatted and sent to the driver/database.
 
+
 | Description      | Python Datatype       | ODBC Datatype                        |
 |------------------|-----------------------|--------------------------------------|
 | null             | None                  | SQL_VARCHAR                                 |
@@ -17,6 +18,23 @@ The following table explains how Python objects passed to Cursor.execute() as pa
 | UUID / GUID      | uuid.UUID             | SQL_GUID                             |
 
 
+***
+
+_**Note on Description Column:**_  
+
+The "Description" column in the table is intended to provide a generic label for the type, and does not always reflect the exact SQL Server data type name. Please refer to the SQL Server column type for precise behavior and compatibility.
+
+_**Note on SQL Server's timestamp and rowversion types**_
+- In SQL Server, the `timestamp` type is a deprecated alias for `rowversion`, which is a binary type (`binary(8)`) used for version-stamping table rows. _It does not represent a date or time value._
+- The mapping table above may refer to "timestamp" as a generic type label, but this should _not_ be confused with SQL Server's `timestamp`/`rowversion` type.  
+- At this time, `rowversion`/`timestamp` columns are not mapped to Python's `datetime.datetime` type; they should be treated as unsupported or as binary data.  
+- For actual date/time values, use SQL Server types such as `datetime`, `datetime2`, `smalldatetime`, or `date`.
+
+_**Caution**_  
+
+If you need to use SQL Server's `rowversion`/`timestamp`, handle these columns as binary data in your Python code. They do not carry any date or time information.
+
+***
 **SQL Values Received from the Database**<br>
 The following table describes how database results are converted to Python objects.
 
