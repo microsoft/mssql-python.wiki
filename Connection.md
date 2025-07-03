@@ -90,23 +90,35 @@ In practice, most applications use only one or a few different configurations fo
 Now, `mssql_python` driver provides built-in support for `connection pooling`, which helps improve performance and scalability by reusing active database connections instead of creating a new connection for every request.
 This document describes how you can **configure** and use it effectively.
 
-### **Enabling Pooling**
-You can enable pooling globally using the `pooling()` API before making any connections:
+### **Default Behavior**
+Connection pooling is enabled by `default` when the first connection is created. It uses the following default configuration:
+* `max_size = 100`
+* `idle_timeout = 600 seconds` (10 minutes)
+
+### **Manually Configuring or Disabling Pooling**
+You can explicitly enable or disable pooling using the `pooling()` API before any connections are created.
 ```python
 import mssql_python
 
-# Enabling pooling here with a maximum of 100 connections
-# and idle timeout of 600 seconds (10 minutes)
-mssql_python.pooling(max_size=100, idle_timeout=600)
+# Enabling pooling here with a maximum of 50 connections
+# and idle timeout of 300 seconds (5 minutes)
+mssql_python.pooling(max_size=50, idle_timeout=300)
 ```
 
-* This call is `optional` - pooling is disabled by default.  
-* Once enabled, pooling applies to all subsequent connections made via `mssql_python.connect()`.
+To **disable pooling** explicitly:
+```python
+import mssql_python
+
+mssql_python.pooling(enabled=False)
+```
+
+* If `enabled=False` is passed, no pooling will be used — connections will always be created and destroyed per use.
 * Pooling must be enabled before establishing a connection. It has no effect if called after connections are already created.
 
 ### **Parameters**
 * `max_size (int)` – Maximum number of pooled connections per unique connection string.  
 * `idle_timeout (int)` – Time (in seconds) after which idle connections are evicted from the pool.  
+* `enabled (bool)` – Whether to enable or disable pooling. Defaults to True.
 
 ### **Benefits**
 * Faster performance for applications making frequent connections. 
