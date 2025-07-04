@@ -5,7 +5,7 @@ Welcome to the mssql-python wiki!
 - [Quick Start](https://github.com/microsoft/mssql-python/wiki/Quick-Start)
 - [Connecting Application to SQL Database](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database)
 - [Python Database APIs and Objects](https://github.com/microsoft/mssql-python/wiki/Python-Database-APIs)
-  - [Connecton](https://github.com/microsoft/mssql-python/wiki/Connection)
+  - [Connection](https://github.com/microsoft/mssql-python/wiki/Connection)
   - [Cursor](https://github.com/microsoft/mssql-python/wiki/Cursor)
   - [Row](https://github.com/microsoft/mssql-python/wiki/Row)
   - [Exceptions](https://github.com/microsoft/mssql-python/wiki/Exception)
