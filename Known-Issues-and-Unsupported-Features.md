@@ -27,8 +27,7 @@ More nuanced exception classes, error messages, and log levels will be introduce
 
 # Unsupported Features
 
-1. `Access Token` Authentication Method in connection string. 
-2. Following [Cursor Methods](https://peps.python.org/pep-0249/#cursor-methods) DBAPIs:
+1. Following [Cursor Methods](https://peps.python.org/pep-0249/#cursor-methods) DBAPIs:
    
    Methods: `setinputsize()`, `setoutputsize()`, `callproc()` 
    
@@ -36,12 +35,12 @@ More nuanced exception classes, error messages, and log levels will be introduce
    
    [Optional DB APIs Extensions](https://peps.python.org/pep-0249/#optional-db-api-extensions)
 
-3. SQL Data Types:
+2. SQL Data Types:
     
     Datetime2 (only microsecond precision is supported), datetimeoffset, uniqueidentifier, money, smallmoney, cursor, geography, geometry, hierarchyid, json, vector, rowversion, 
     sql_variant, table, xml
 
-4. Connection String Parameters:
+3. Connection String Parameters:
    
    `Port` Specifies the port number to connect to the SQL Server instance.
    
