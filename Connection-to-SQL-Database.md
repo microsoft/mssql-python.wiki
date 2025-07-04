@@ -41,7 +41,14 @@ In this release, it is recommended to use only the specified attributes as other
 * **Connection Timeout**: Specifies the duration (in seconds) to wait for a connection to the server before terminating the attempt and generating an error.
 
 
-> **NOTE ON CONNECTION POOLING:** Currently, the mssql-python driver does not support connection pooling attribute. As a result, a new database connection must be established for each request, which can introduce additional latency, especially in high-throughput applications or environments with frequent short-lived connections. This may impact overall performance and scalability, as establishing a new connection involves authentication, network overhead, and resource allocation on both the client and server sides. To mitigate this, users may consider implementing application-level pooling or leveraging external connection pooling mechanisms where applicable. However, connection pooling will be made available as an attribute to mssql-python drivr in subsequent releases. 
+> **EntraID authentication is now fully supported on MacOS and Linux but with certain limitations as mentioned in the table:**
+> | Authentication Method | Windows Support | macOS/Linux Support | Notes |
+> |----------------------|----------------|---------------------|-------|
+> | ActiveDirectoryPassword | ✅ Yes | ✅ Yes | Username/password-based authentication |
+> | ActiveDirectoryInteractive | ✅ Yes | ❌ No | Only works on Windows |
+> | ActiveDirectoryMSI (Managed Identity) | ✅ Yes | ✅ Yes | For Azure VMs/containers with managed identity |
+> | ActiveDirectoryServicePrincipal | ✅ Yes | ✅ Yes | Use client ID and secret or certificate |
+> | ActiveDirectoryIntegrated | ✅ Yes | ❌ No | Only works on Windows (requires Kerberos/SSPI) |
 
 
 
