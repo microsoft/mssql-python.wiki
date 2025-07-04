@@ -1,9 +1,7 @@
 # Pre-Requisites
 
-## Windows
-
-### Install Python
-Minimum supported version required for Python is version 3.10. 
+### Windows
+#### Install Python
 
 * Download the latest version of Python 3 from the [official Python website](https://www.python.org/downloads/).
 
@@ -22,9 +20,9 @@ _**Common Troubleshooting**_
 * If you encounter the `python is not recognized` error, please refer to online resources for instructions on how to manually add Python to your PATH.
 ***
 
-## MacOS
+### MacOS
 
-### Install Python3 if it’s not already available (macOS usually ships with Python 2 by default).
+#### Install Python (macOS usually ships with Python 2 by default).
 ```bash
 brew install python
 ```
@@ -32,24 +30,28 @@ or
 ```bash
 brew upgrade python
 ```
-#### Verify
+##### Verify
 ```bash
 python3 --version
 ```
+
+#### Install OpenSSL
+```bash
+brew install openssl
+```
+
 ***
+### Linux
 
-## Linux
-
-We support **Ubuntu**, **Debian**, and **RHEL / CentOS** distributions.
-### Install Python 3.10+
-
-#### On Ubuntu / Debian
+We support **Ubuntu**, **Debian**, and **RHEL / CentOS** distributions. (**Alpine** and **SUSE** support will come soon)
+#### Install Python
+##### On Ubuntu / Debian
 ```bash
 sudo apt update
 sudo apt install python3 python3-venv python3-pip
 ```
 
-#### On RHEL / CentOS
+##### On RHEL / CentOS
 ```bash
 sudo yum install python3 python3-venv python3-pip
 ```
@@ -59,22 +61,25 @@ sudo yum install python3 python3-venv python3-pip
 sudo dnf install python3 python3-venv python3-pip
 ```
 
-#### Verify
+##### Verify
 ```bash
 python3 --version
 ```
 ***
-# Package Installation Steps
+> NOTE: Minimum supported version required for Python is version 3.10. 
+***
 
-## Install using pip
+### Package Installation Steps
+
+#### Install using pip
 _Steps (1) and (2) are optional for Windows and can be skipped._
 
-### 1. Create a virtual environment
+##### 1. Create a virtual environment
 Open a terminal (cmd / PowerShell on Windows, Terminal on Mac/Linux), switch to your working directory and run: (replace python3 with python in case of error): 
 ```python
 python3 -m venv myvenv
 ```
-### 2. Activate the virtual environment:
+##### 2. Activate the virtual environment:
 | OS          | Command                     |
 |-------------|-----------------------------|
 | **Windows** | `myvenv\Scripts\activate`   |
@@ -82,16 +87,11 @@ python3 -m venv myvenv
 
 This should show a prefix (myvenv) in the command prompt.
 
-### 3. Install mssql-python using pip install
-**On Windows/Linux**
+##### 3. Install mssql-python using pip install
 ```python
 pip install mssql-python
 ```
-**On MacOS**
-```python
-brew install openssl
-pip install mssql-python
-```
+
 
 
 
