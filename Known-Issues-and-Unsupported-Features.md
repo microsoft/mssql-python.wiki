@@ -56,8 +56,6 @@ More nuanced exception classes, error messages, and log levels will be introduce
    
    `MultipleActiveResultSets` When set to "true", allows multiple active result sets (MARS) on the connection.
    
-   `Pooling` When set to "true", enables connection pooling.
-   
    `Column Encryption Setting` Specifies whether Always Encrypted is enabled for the connection.
    
    `TransparentNetworkIPResolution` When set to "true", enables transparent network IP resolution.
