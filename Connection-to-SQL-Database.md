@@ -55,7 +55,8 @@ EntraID authentication is now fully supported on MacOS and Linux but with certai
 
 **NOTE**: 
  - **Access Token**: the connection string **must not** contain `UID`, `PWD`, `Authentication`, or `Trusted_Connection` keywords.
- - **ActiveDirectoryDeviceCode** make sure to specify a `Connect Timeout` that provides enough time to go through the device code flow authentication process.
+ - **ActiveDirectoryDeviceCode**: make sure to specify a `Connect Timeout` that provides enough time to go through the device code flow authentication process.
+ - **Default**: Ensure you're authenticated via az login, or running within a managed identity-enabled environment.
 
 
 Following are the methods and attributes exposed through [Connection Class](https://github.com/microsoft/mssql-python/wiki/Connection):
