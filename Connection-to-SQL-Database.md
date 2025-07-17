@@ -41,18 +41,21 @@ In this release, it is recommended to use only the specified attributes as other
 * **Connection Timeout**: Specifies the duration (in seconds) to wait for a connection to the server before terminating the attempt and generating an error.
 
 
-> **EntraID authentication is now fully supported on MacOS and Linux but with certain limitations as mentioned in the table:**
-> | Authentication Method | Windows Support | macOS/Linux Support | Notes |
-> |----------------------|----------------|---------------------|-------|
-> | ActiveDirectoryPassword | ✅ Yes | ✅ Yes | Username/password-based authentication |
-> | ActiveDirectoryInteractive | ✅ Yes | ❌ No | Only works on Windows |
-> | ActiveDirectoryMSI (Managed Identity) | ✅ Yes | ✅ Yes | For Azure VMs/containers with managed identity |
-> | ActiveDirectoryServicePrincipal | ✅ Yes | ✅ Yes | Use client ID and secret or certificate |
-> | ActiveDirectoryIntegrated | ✅ Yes | ❌ No | Only works on Windows (requires Kerberos/SSPI) |
+EntraID authentication is now fully supported on MacOS and Linux but with certain limitations as mentioned in the table:
 
-> **NOTE**: For using Access Token, the connection string *must not* contain `UID`, `PWD`, `Authentication`, or `Trusted_Connection` keywords.
+| Authentication Method | Windows Support | macOS/Linux Support | Notes |
+|----------------------|----------------|---------------------|-------|
+| ActiveDirectoryPassword | ✅ Yes | ✅ Yes | Username/password-based authentication |
+| ActiveDirectoryInteractive | ✅ Yes | ✅ Yes | Interactive login via browser; requires user interaction |
+| ActiveDirectoryMSI (Managed Identity) | ✅ Yes | ✅ Yes | For Azure VMs/containers with managed identity |
+| ActiveDirectoryServicePrincipal | ✅ Yes | ✅ Yes | Use client ID and secret or certificate |
+| ActiveDirectoryIntegrated | ✅ Yes | ❌ No | Only works on Windows (requires Kerberos/SSPI) |
+| ActiveDirectoryDeviceCode | ✅ Yes | ✅ Yes | Device code flow for authentication; suitable for environments without browser access |
+| ActiveDirectoryDefault | ✅ Yes | ✅ Yes | Uses default authentication method based on environment and configuration |
 
-
+**NOTE**: 
+ - **Access Token**: the connection string **must not** contain `UID`, `PWD`, `Authentication`, or `Trusted_Connection` keywords.
+ - **ActiveDirectoryDeviceCode** make sure to specify a `Connect Timeout` that provides enough time to go through the device code flow authentication process.
 
 
 Following are the methods and attributes exposed through [Connection Class](https://github.com/microsoft/mssql-python/wiki/Connection):
