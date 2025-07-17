@@ -106,9 +106,36 @@ cursor.execute(
 
 ### executemany(operation, seq_of_parameters: list)
 
-Repeatedly executes the same SQL statement for each sequence of parameters provided.
-Useful for bulk operations like inserting multiple rows with a single query template.
-Updates rowcount to reflect total rows affected across all parameter sets.
+This API executes a single SQL statement against multiple sets of parameters using a high-performance batch execution approach. It internally performs column-wise parameter binding and issues a single batched execute call, significantly improving performance for bulk inserts and updates. The parameter types are inferred from all input rows for correctness and efficiency, and this is ideal for large-scale data operations.
+
+
+### execute() vs executemany() - When to use What?
+
+**Use `execute()`:**
+When you are executing a single SQL statement with one set of parameters. For example, inserting a single row, running a single query, or fetching a specific record. 
+
+```python
+cursor.execute(
+    "INSERT INTO users (id, name, age) VALUES (?, ?, ?)",
+    (1, "Alice", 30)
+)
+```
+
+**Use `executemany()`:**
+When you are executing the same SQL statement multiple times with different sets of parameters. This is ideal for bulk inserts, updates, deletes, and other high-volume operations. 
+
+```python
+users = [
+    (2, "Bob", 25),
+    (3, "Charlie", 28),
+    (4, "Diana", 32),
+]
+
+cursor.executemany(
+    "INSERT INTO users (id, name, age) VALUES (?, ?, ?)",
+    users
+)
+```
 
 
 ### fetchone()
