@@ -4,7 +4,7 @@ The `connect()` function simplifies creating a connection to SQL Server by retur
 
 The Connection Class itself supports fundamental DB-API 2.0 features, you can create cursors to run SQL statements, control transactional behavior via methods like `commit` and `rollback`, and close the connection once you’re done. By default, `autocommit` mode is set to `True`, meaning all statements are committed immediately—if you need explicit transactional control, simply set `setautocommit(False)` and invoke `commit` or `rollback` as needed. 
 
-The connection string traditionally indicates the database server, the specific database to connect to, driver settings, and security details (e.g., Trusted Connection). 
+The connection string traditionally indicates the database server, the specific database to connect to, driver settings, and security details (e.g., Trusted Connection). You can include a port number in `server,port` syntax. If only a server name is included, port 1433 is assumed.
 
 Following are the methods and attributes exposed through `Connection Class`:
 
@@ -15,7 +15,7 @@ Creates a new Connection object.
 ```python
 from mssql_python import connect
 
-conn_str = "Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection=yes;"
+conn_str = "Server=<your_server_name>,<port>;Database=<your_db_name>;Trusted_Connection=yes;"
 conn = connect(conn_str)
 ```
 
@@ -71,7 +71,7 @@ Behavior:
 from mssql_python import connect
 
 # By default, autocommit is True
-conn = connect("Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection=yes;")
+conn = connect("Server=<your_server_name>,<port>;Database=<your_db_name>;Trusted_Connection=yes;")
 # Prints True since autocommit is enabled
 print("Autocommit:", conn.autocommit)
 
