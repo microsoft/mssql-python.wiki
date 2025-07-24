@@ -4,7 +4,7 @@ The `connect()` function simplifies creating a connection to SQL Server by retur
 
 The Connection Class itself supports fundamental DB-API 2.0 features, you can create cursors to run SQL statements, control transactional behavior via methods like `commit` and `rollback`, and close the connection once you’re done. By default, `autocommit` mode is set to `True`, meaning all statements are committed immediately—if you need explicit transactional control, simply set `setautocommit(False)` and invoke `commit` or `rollback` as needed. 
 
-The connection string traditionally indicates the database server, the specific database to connect to, driver settings, and security details (e.g., Trusted Connection). You can include a port number in `server,port` syntax. If only a server name is included, port 1433 is assumed.
+The connection string traditionally indicates the database server, the specific database to connect to, driver settings, and security details (e.g., Trusted Connection). You can include a port number in `server port` syntax. If only a server name is included, port 1433 is assumed.
 
 Following are the methods and attributes exposed through `Connection Class`:
 
