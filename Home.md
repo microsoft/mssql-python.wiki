@@ -4,6 +4,7 @@ Welcome to the mssql-python wiki!
 - [Installation Guide](https://github.com/microsoft/mssql-python/wiki/Installation)
 - [Quick Start](https://github.com/microsoft/mssql-python/wiki/Quick-Start)
 - [Connecting Application to SQL Database](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database)
+- [Microsoft Entra ID support](https://github.com/microsoft/mssql-python/wiki/Microsoft-Entra-ID-support)
 - [Python Database APIs and Objects](https://github.com/microsoft/mssql-python/wiki/Python-Database-APIs)
   - [Connection](https://github.com/microsoft/mssql-python/wiki/Connection)
   - [Cursor](https://github.com/microsoft/mssql-python/wiki/Cursor)
