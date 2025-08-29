@@ -8,7 +8,9 @@ The connection string traditionally indicates the database server, the specific 
 
 Following are the methods and attributes exposed through `Connection Class`:
 
-## connect() Method
+## Connection Functions
+
+### connect()
 
 Creates a new Connection object.
 
@@ -20,7 +22,7 @@ conn = connect(conn_str)
 ```
 
 
-## cursor() Method
+### cursor()
 
 Creates and returns a cursor object for executing SQL commands.
 
@@ -30,7 +32,7 @@ cursor.execute("SELECT * FROM T1")
 rows = cursor.fetchall()
 ```
 
-## commit() Method
+### commit()
 
 Commits the current transaction. Only necessary if `autocommit` is off.
 
@@ -38,7 +40,7 @@ Commits the current transaction. Only necessary if `autocommit` is off.
 conn.commit()
 ```
 
-## rollback() Method
+### rollback()
 
 Rolls back the current transaction. Only necessary if autocommit is off.
 
@@ -46,7 +48,7 @@ Rolls back the current transaction. Only necessary if autocommit is off.
 conn.rollback()
 ```
 
-## close() Method
+### close()
 
 Closes the connection, freeing any resources. No further operations can be performed afterward.
 
@@ -54,7 +56,66 @@ Closes the connection, freeing any resources. No further operations can be perfo
 conn.close()
 ```
 
-## Autocommit Attribute
+### setencoding()
+
+```python
+conn.setencoding(encoding=None, ctype=None)
+```
+
+Sets the text encoding for SQL statements and text parameters.
+
+Parameters:
+* `encoding`: Python encoding used to convert text to bytes before sending to the database.
+  Default: "utf-16le" for Unicode text.
+* `ctype`: C data type for text values:
+  * `mssql_python.SQL_CHAR`
+  * `mssql_python.SQL_WCHAR` (default for UTF-16 encodings)
+
+Example:
+```python
+# Use UTF-8 for all text communication
+conn.setencoding(encoding='utf-8')
+```
+
+Defaults:
+| Type | Encoding  | CType      |
+|------|-----------|------------|
+| str  | utf-16le  | SQL_WCHAR  |
+
+### setdecoding()
+
+```python
+conn.setdecoding(sqltype, encoding=None, ctype=None)
+```
+
+Sets the text decoding when reading `SQL_CHAR` or `SQL_WCHAR` data from the database.
+
+Parameters:
+* `sqltype`: One of
+  * `mssql_python.SQL_CHAR`
+  * `mssql_python.SQL_WCHAR`
+  * `mssql_python.SQL_WMETADATA` (for column name metadata)
+* `encoding`: Python encoding to decode database text into Python str
+* `ctype`: C data type for `SQLGetData`.
+
+Example:
+```python
+# Decode all CHAR/WCHAR data using UTF-8
+conn.setdecoding(mssql_python.SQL_CHAR, encoding='utf-8')
+conn.setdecoding(mssql_python.SQL_WCHAR, encoding='utf-8')
+```
+
+Defaults:
+| SQL Type      | Encoding  | CType      |
+|---------------|-----------|------------|
+| SQL_CHAR      | utf-8     | SQL_CHAR   |
+| SQL_WCHAR     | utf-16le  | SQL_WCHAR  |
+| SQL_WMETADATA | utf-16le  | SQL_WCHAR  |
+
+
+## Connection Attribute
+
+### Autocommit
 
 The `autocommit` is a read_only attribute which determines whether SQL statements are committed to the database automatically or only when explicitly requested. By default, `autocommit` is set to True, meaning any changes made (such as INSERT, UPDATE, or DELETE commands) are immediately committed and cannot be rolled back. 
 
@@ -82,6 +143,52 @@ cursor.execute("INSERT INTO T1 (col_1) VALUES (?)", "1234")
 # Changes remain uncommitted until explicitly committed
 conn.commit()
 ```
+
+## Context Manager Support
+Connection objects now support the Python context manager syntax (with statement). Using with ensures that transactions are properly committed or rolled back, and the connection is closed automatically:
+
+```python
+with connect(connection_string) as cnxn:
+    do_stuff
+```
+This is roughly equivalent to:
+```python
+cnxn = connect(connection_string)
+do_stuff
+if not cnxn.autocommit:
+    cnxn.commit()
+cnxn.close()
+```
+When using `with` on a connection:
+* If no exception occurs, the transaction is committed automatically (when autocommit is False).
+* If an exception occurs, the transaction is rolled back.
+* The connection is always closed when the block exits.
+
+This makes transaction handling simpler and reduces boilerplate code.
+
+## Exception Support
+The DB-API 2.0 standard defines a set of exception classes—such as `Error`, `ProgrammingError`, `DatabaseError`, `OperationalError`, and more—that are essential for robust database error handling.
+
+You can now catch exceptions using a connection instance,
+Example:
+```python
+try:
+    conn.cursor().execute("…")
+except conn.ProgrammingError:
+    # handle programming error
+    ...
+```
+All the standard DB-API 2.0 exceptions are exposed on the connection, including:
+* `Warning`
+* `Error`
+* `InterfaceError`
+* `DatabaseError`
+* `DataError`
+* `OperationalError`
+* `IntegrityError`
+* `InternalError`
+* `ProgrammingError`
+* `NotSupportedError`
 
 ## Connection Pooling
 Connecting to a database server typically consists of several time-consuming steps. A physical channel such as a socket or a named pipe must be established, the initial handshake with the server must occur, the connection string information must be parsed, the connection must be authenticated by the server, checks must be run for enlisting in the current transaction, and so on.
