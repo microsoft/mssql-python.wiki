@@ -351,23 +351,37 @@ Returns:
 
 ## Context Manager
 
-Cursor objects also support the Python context manager syntax (with statement). The main difference is that the context here is tied to the cursor resource, not the transaction itself:
+Cursor objects also support the Python context manager syntax (with statement). The main difference is that the context here is tied to the cursor resource, not the transaction itself.
+
+Using `with` on a cursor:
+* Automatically closes the cursor when the block exits.
+* Does not commit or rollback the transaction — that’s handled at the connection level.
 
 ```python
-with conn.cursor() as crsr:
-    do_stuff
+with conn.cursor() as cursor:
+    cursor.execute("SELECT * FROM users")
+    for row in cursor:
+        print(row)
+# Cursor is closed automatically here
 ```
 
 This is roughly equivalent to:
 
 ```python
 cursor = conn.cursor()
-do_stuff
-cursor.close()
+try:
+    cursor.execute("SELECT * FROM users")
+    for row in cursor:
+        print(row)
+finally:
+    cursor.close()
 ```
-
-Using `with` on a cursor:
-* Automatically closes the cursor when the block exits.
-* Does not commit or rollback the transaction — that’s handled at the connection level.
+How it behaves:
+1. Entering the block
+ * A new cursor is created.
+ * Any SQL execution happens inside this block.
+2. Exiting the block
+ * The cursor is automatically closed.
+ * Does NOT commit or rollback — that’s handled by the connection’s context manager or manually.
 
 If you want the cursor to simply close after use without affecting transaction handling, with is the simplest approach.
