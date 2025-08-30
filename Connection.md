@@ -145,24 +145,51 @@ conn.commit()
 ```
 
 ## Context Manager Support
-Connection objects now support the Python context manager syntax (with statement). Using with ensures that transactions are properly committed or rolled back, and the connection is closed automatically:
+Connection objects now support the Python context manager syntax (with statement). 
+Using `with` on a Connection object ensures:
+* Automatic commit if everything succeeds.
+* Automatic rollback if an exception occurs.
+* The connection is always closed when leaving the block.
 
 ```python
-with connect(connection_string) as cnxn:
-    do_stuff
+from mssql_python import connect
+
+with connect(connection_string) as conn:
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO users (name) VALUES ('Alice')")
+    # If no exception → commit happens automatically
+    # If exception → rollback happens automatically
+# Connection is closed automatically here
 ```
 This is roughly equivalent to:
 ```python
-cnxn = connect(connection_string)
-do_stuff
-if not cnxn.autocommit:
-    cnxn.commit()
-cnxn.close()
+conn= connect(connection_string)
+try:
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO users (name) VALUES ('Alice')")
+    if not conn.autocommit:
+        conn.commit()
+except:
+    if not conn.autocommit:
+        conn.rollback()
+    raise
+finally:
+    conn.close()
 ```
-When using `with` on a connection:
-* If no exception occurs, the transaction is committed automatically (when autocommit is False).
-* If an exception occurs, the transaction is rolled back.
-* The connection is always closed when the block exits.
+How It Behaves
+1. Entering the block
+ * A connection is opened and assigned to conn.
+ * Any operations inside the block run using this connection.
+2. When the block exits:  
+ * No Exception:
+    * If `autocommit = False`, all transactions since the last commit are automatically committed.
+    * If `autocommit = True`, no commit happens because every statement is already committed automatically.
+ * Exception Raised:
+    * If `autocommit = False`, all uncommitted changes are rolled back automatically.
+    * The exception propagates upward unless you handle it.
+3. Connection Cleanup:
+ * The connection is always closed after the block exits — even if an error occurs.
+ * This prevents resource leaks (open connections that aren’t properly closed).
 
 This makes transaction handling simpler and reduces boilerplate code.
 
