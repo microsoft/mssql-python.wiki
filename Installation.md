@@ -34,17 +34,13 @@ zypper install -y libltdl7
 pip install mssql-python
 ```
 
-## Key Features
 ### Supported Platforms
  
 Windows, MacOS and Linux (manylinux - Debian, Ubuntu, RHEL, SUSE (x64 only) & musllinux - Alpine)
 
 > **Note:**
 > SUSE Linux ARM64 is not supported by Microsoft ODBC Driver. Use x64 architecture for SUSE deployments.
-
-***
-> NOTE: Minimum supported version required for Python is version 3.10. 
-***
+> Minimum supported version required for Python is version 3.10. 
 
 ### Using Virtual Environment
 
