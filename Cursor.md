@@ -156,6 +156,41 @@ cursor.execute(
 ```
 Return Value: Always returns the cursor object itself so that you can chain methods like fetchone(), fetchall(), or even iterate over the result set directly.
 
+---
+
+#### Streaming Support in execute() for Large Text Data (`nvarchar(max)` / `varchar(max)`)
+
+When inserting or updating very large text fields such as `nvarchar(max)` or `varchar(max)`, the `execute()` method supports **streaming** to efficiently handle large data inputs. Strings exceeding a predefined threshold are transmitted incrementally rather than all at once, helping to reduce memory usage and improve reliability during execution.
+
+**Key details:**
+
+- **How streaming works:**  
+  The driver computes the length of the input text (number of bytes or UTF-16 code units), if the length exceeds the threshold (MAX_INLINE_CHAR), the driver initiates streaming. For large inputs, the driver sends a special signal (via DAE) to indicate that the text data will be streamed.
+The client then sends the data in smaller chunks, and the server processes it progressively. For `nvarchar(max)`, each character is encoded as UTF-16 during transmission.
+
+- **Supported data types:**  
+  - `varchar(max)` — non-Unicode text, efficient for ASCII or single-byte content  
+  - `nvarchar(max)` — Unicode text, suitable for multilingual content, emojis, and special characters
+
+- **Benefits:**  
+  - Minimizes memory overhead on the client side  
+  - Supports very large text inputs without fragmentation  
+  - Ensures better resilience over unstable networks  
+  - Allows real-time data transmission
+
+- **Considerations:**  
+  - Streaming introduces slight latency compared to inline data transmission  
+  - Proper error handling should be implemented for network interruptions  
+  - Encoding must match the target column type  
+  - Thresholds should be monitored to decide when streaming is required
+
+Streaming support ensures that even multi-gigabyte text data can be handled reliably and efficiently within the `execute()` operation, extending its capabilities for large-scale applications.
+
+> **Note:**  
+> Support for streaming large binary data in `varbinary(max)` is coming soon, along with additional streaming support in `fetch` operations for `varchar(max)`, `nvarchar(max)` and `varbinary(max)`. These enhancements will further improve handling of large datasets across both insertion and retrieval workflows.
+
+---
+
 ### executemany(operation, seq_of_parameters: list)
 
 This API executes a single SQL statement against multiple sets of parameters using a high-performance batch execution approach. It internally performs column-wise parameter binding and issues a single batched execute call, significantly improving performance for bulk inserts and updates. The parameter types are inferred from all input rows for correctness and efficiency, and this is ideal for large-scale data operations.
