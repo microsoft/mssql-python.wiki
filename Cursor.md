@@ -173,26 +173,15 @@ When inserting or updating very large text fields such as `nvarchar(max)` or `va
 **Key details:**
 
 - **How streaming works:**  
-  The driver computes the length of the input text (number of bytes or UTF-16 code units), if the length exceeds the threshold (MAX_INLINE_CHAR), the driver initiates streaming. For large inputs, the driver sends a special signal (via DAE) to indicate that the text data will be streamed.
+  The driver computes the length of the input text (number of bytes or UTF-16 code units), if the length exceeds the threshold, the driver initiates streaming. For large inputs, the driver sends a special signal (via DAE (Data-at-Execution)) to indicate that the text data will be streamed.
 The client then sends the data in smaller chunks, and the server processes it progressively. For `nvarchar(max)`, each character is encoded as UTF-16 during transmission.
 
 - **Supported data types:**  
   - `varchar(max)` — non-Unicode text, efficient for ASCII or single-byte content  
   - `nvarchar(max)` — Unicode text, suitable for multilingual content, emojis, and special characters
 
-- **Benefits:**  
-  - Minimizes memory overhead on the client side  
-  - Supports very large text inputs without fragmentation  
-  - Ensures better resilience over unstable networks  
-  - Allows real-time data transmission
-
-- **Considerations:**  
-  - Streaming introduces slight latency compared to inline data transmission  
-  - Proper error handling should be implemented for network interruptions  
-  - Encoding must match the target column type  
-  - Thresholds should be monitored to decide when streaming is required
-
-Streaming support ensures that even multi-gigabyte text data can be handled reliably and efficiently within the `execute()` operation, extending its capabilities for large-scale applications.
+- **Minimizes memory overhead on the client side:**  
+  By streaming large text inputs in manageable chunks, applications avoid loading the entire dataset into memory, enabling efficient handling of massive text fields without compromising stability or performance.
 
 > **Note:**  
 > Support for streaming large binary data in `varbinary(max)` is coming soon, along with additional streaming support in `fetch` operations for `varchar(max)`, `nvarchar(max)` and `varbinary(max)`. These enhancements will further improve handling of large datasets across both insertion and retrieval workflows.
