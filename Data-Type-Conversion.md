@@ -17,6 +17,11 @@ The following table explains how Python objects passed to Cursor.execute() as pa
 | timestamp        | datetime.datetime     | SQL_TYPE_TIMESTAMP                   |
 | UUID / GUID      | uuid.UUID             | SQL_GUID                             |
 
+---
+
+> **Note on Large Text Data (`varchar(max)` / `nvarchar(max)`):**
+> Large text inputs passed as Python `str` are mapped to `SQL_VARCHAR` or `SQL_WVARCHAR` in the database, consistent with smaller text values. However, when the content size exceeds a certain threshold (e.g., beyond 8 KB for `varchar` or 4 KB for `nvarchar`), the driver may use streaming techniques during the `execute()` operation to efficiently transmit the data without buffering it entirely in memory. For more details on how this streaming is handled, see [Streaming Support for Large Text Data](https://github.com/microsoft/mssql-python/wiki/Cursor#streaming-support-in-execute-for-large-text-data-nvarcharmax--varcharmax).
+---
 
 ***
 
