@@ -8,10 +8,11 @@ Cursors created from the same connection share visibility, meaning any changes m
 
 > ### Cursor Lifecycle Notes
 >
-> **Enhanced Context Manager Support:** Cursors support Python's `with` statement for automatic resource management. Upon exiting the context, cursors are automatically closed - unlike pyodbc, ensuring proper cleanup.
+> **Enhanced Context Manager Support:** Cursors support Python's `with` statement for automatic resource management. Upon exiting the context, cursors are automatically closed, ensuring proper cleanup.
 >
-> **Idempotent Close Behavior:** Unlike pyodbc which raises `ProgrammingError` when calling `close()` on already-closed cursors, mssql-python implements idempotent close operations. Redundant `close()` calls are silently ignored, preventing cascading errors during cleanup and garbage collection.
-
+> **Idempotent Close Behavior:** `mssql-python` implements idempotent close operations. Redundant `close()` calls are silently ignored, preventing cascading errors during cleanup and garbage collection.
+> 
+> These are behaviour changes for customers who are looking to migrate from pyodbc to mssql-python
 
 ## Attributes
 
