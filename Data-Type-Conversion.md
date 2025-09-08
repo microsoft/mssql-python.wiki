@@ -11,7 +11,7 @@ The following table explains how Python objects passed to Cursor.execute() as pa
 | floating point   | float                 | SQL_DOUBLE                          |
 | decimal          | decimal.Decimal       | SQL_NUMERIC                          |
 | string           | str                   | SQL_VARCHAR or SQL_LONGVARCHAR |
-| binary           | bytes, bytearray      | SQL_BINARY or SQL_VARBINARY |
+| binary           | bytes, bytearray      | SQL_VARBINARY                        |
 | date             | datetime.date         | SQL_TYPE_DATE                        |
 | time             | datetime.time         | SQL_TYPE_TIME                        |
 | timestamp        | datetime.datetime     | SQL_TYPE_TIMESTAMP                   |
@@ -51,7 +51,7 @@ The following table describes how database results are converted to Python objec
 | decimal, numeric   | SQL_DECIMAL, SQL_NUMERIC                  | decimal.Decimal              |
 | 1-byte text        | SQL_CHAR                                  | str via UTF-8            |
 | 2-byte text        | SQL_WCHAR                                 | str via UTF-16LE         |
-| binary             | SQL_BINARY, SQL_VARBINARY                 | bytes                        |
+| binary             | SQL_VARBINARY                             | bytes                        |
 | date               | SQL_TYPE_DATE                             | datetime.date                |
 | time               | SQL_TYPE_TIME                             | datetime.time                |
 | timestamp          | SQL_TIMESTAMP                             | datetime.datetime            |
