@@ -6,6 +6,13 @@ The `nextset()` method advances the cursor to subsequent result sets if a query 
 
 Cursors created from the same connection share visibility, meaning any changes made to the database by one cursor are immediately observable by the others. It's important to note that cursors do not handle database transactions; instead, transactions are committed and rolled back at the connection level. A single connection can spawn multiple cursors, each of which manages its own SQL statement and result set.
 
+> ### Cursor Lifecycle Notes
+>
+> **Enhanced Context Manager Support:** Cursors support Python's `with` statement for automatic resource management. Upon exiting the context, cursors are automatically closed - unlike pyodbc, ensuring proper cleanup.
+>
+> **Idempotent Close Behavior:** Unlike pyodbc which raises `ProgrammingError` when calling `close()` on already-closed cursors, mssql-python implements idempotent close operations. Redundant `close()` calls are silently ignored, preventing cascading errors during cleanup and garbage collection.
+
+
 ## Attributes
 
 ### description
