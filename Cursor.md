@@ -381,6 +381,239 @@ print(row)  # Prints the 1st row
 Returns:
 * None → It only changes the position; to get data, use `fetch*` methods.
 
+## Schema Discovery Functions
+
+The following functions return metadata about database objects (`tables`, `columns`, `indexes`, `keys`, `procedures`, and `types`).
+All of these functions return a Cursor object, which can be iterated over to access the metadata rows.
+
+> ⚠️ Security Note:
+> These functions expose database schema metadata. While execution of these functions is safe, the information returned may reveal database structure (`tables`, `columns`, `keys`, `procedures`, etc.).
+> * Avoid exposing raw metadata to untrusted users or external systems.
+> * Sanitize or restrict access when using these functions in multi-tenant or externally facing applications.
+
+### tables(table=None, catalog=None, schema=None, tableType=None)
+Returns information about tables matching the given criteria using `SQLTables`.
+The table, catalog, and schema parameters interpret '_' and '%' as wildcards.
+
+Attributes returned:
+* `table_cat`
+* `table_schem`
+* `table_name`
+* `table_type` (e.g., 'TABLE', 'VIEW', 'SYSTEM TABLE', etc.)
+* `remarks`
+
+Example:
+```python
+# List all tables
+for row in conn.cursor().tables():
+    print(row.table_name)
+
+# Check if a table exists
+if conn.cursor().tables(table="users").fetchone():
+    print("yes it does")
+```
+
+### columns(table=None, catalog=None, schema=None, column=None)
+
+Returns information about columns in the specified tables using `SQLColumns`.
+
+Attributes returned:
+* `table_cat`
+* `table_schem`
+* `table_name`
+* `column_name`
+* `data_type`
+* `type_name`
+* `column_size`
+* `buffer_length`
+* `decimal_digits`
+* `num_prec_radix`
+* `nullable`
+* `remarks`
+* `column_def`
+* `sql_data_type`
+* `sql_datetime_sub`
+* `char_octet_length`
+* `ordinal_position`
+* `is_nullable (one of SQL_NULLABLE, SQL_NO_NULLS, SQL_NULLABLE_UNKNOWN)`
+
+Example:
+```python
+# List columns in table 'users'
+for row in conn.cursor().columns(table="users"):
+    print(row.column_name, row.type_name)
+```
+
+### statistics(table, catalog=None, schema=None, unique=False, quick=True)
+
+Returns index and statistics information for a table using SQLStatistics.
+* `unique=True` → only unique indexes.
+* `quick=True` → skips costly `CARDINALITY `and `PAGES `retrieval.
+
+Attributes returned:
+* `table_cat`
+* `table_schem`
+* `table_name`
+* `non_unique`
+* `index_qualifier`
+* `index_name`
+* `type`
+* `ordinal_position`
+* `column_name`
+* `asc_or_desc`
+* `cardinality`
+* `pages`
+* `filter_condition`
+
+Example:
+```python
+stats = conn.cursor().statistics("users")
+for row in stats:
+    print(row.index_name, row.column_name)
+```
+
+### rowIdColumns(table, catalog=None, schema=None, nullable=True)
+
+Returns columns that uniquely identify a row using `SQLSpecialColumns` with `SQL_BEST_ROWID`.
+
+Attributes returned:
+* `scope (SQL_SCOPE_CURROW, SQL_SCOPE_TRANSACTION, SQL_SCOPE_SESSION)`
+* `column_name`
+* `data_type (ODBC SQL data type constant, e.g., SQL_CHAR)`
+* `type_name`
+* `column_size`
+* `buffer_length`
+* `decimal_digits`
+* `pseudo_column (SQL_PC_UNKNOWN, SQL_PC_NOT_PSEUDO, SQL_PC_PSEUDO)`
+
+Example:
+```python
+for row in conn.cursor().rowIdColumns("users"):
+    print("Row ID column:", row.column_name)
+```
+
+### rowVerColumns(table, catalog=None, schema=None, nullable=True)
+
+Returns columns automatically updated when any row value changes, using `SQLSpecialColumns `with `SQL_ROWVER`.
+
+Attributes returned:
+* `scope (SQL_SCOPE_CURROW, SQL_SCOPE_TRANSACTION, SQL_SCOPE_SESSION)`
+* `column_name`
+* `data_type`
+* `type_name`
+* `column_size`
+* `buffer_length`
+* `decimal_digits`
+* `pseudo_column`
+
+Example:
+```python
+for row in conn.cursor().rowVerColumns("users"):
+    print("Row version column:", row.column_name)
+```
+
+### primaryKeys(table, catalog=None, schema=None)
+
+Returns the primary key columns of a table using `SQLPrimaryKeys`.
+
+Attributes returned:
+* `table_cat`
+* `table_schem`
+* `table_name`
+* `column_name`
+* `key_seq`
+* `pk_name`
+
+Example:
+```python
+pk = conn.cursor().primaryKeys("users")
+for row in pk:
+    print("Primary key:", row.column_name)
+```
+
+### foreignKeys(table=None, catalog=None, schema=None, foreignTable=None, foreignCatalog=None, foreignSchema=None)
+
+Returns foreign key information for the specified table(s) using `SQLForeignKeys`.
+
+Attributes returned:
+* `pktable_cat`
+* `pktable_schem`
+* `pktable_name`
+* `pkcolumn_name`
+* `fktable_cat`
+* `fktable_schem`
+* `fktable_name`
+* `fkcolumn_name`
+* `key_seq`
+* `update_rule`
+* `delete_rule`
+* `fk_name`
+* `pk_name`
+* `deferrability`
+
+Example:
+```python
+fks = conn.cursor().foreignKeys(table="orders")
+for row in fks:
+    print(f"FK {row.fk_name}: {row.fkcolumn_name} -> {row.pktable_name}.{row.pkcolumn_name}")
+```
+
+### procedures(procedure=None, catalog=None, schema=None)
+
+Returns metadata about stored procedures using `SQLProcedures`.
+
+Attributes returned:
+* `procedure_cat`
+* `procedure_schem`
+* `procedure_name`
+* `num_input_params`
+* `num_output_params`
+* `num_result_sets`
+* `remarks`
+* `procedure_type`
+
+Example:
+```python
+procs = conn.cursor().procedures()
+for row in procs:
+    print("Procedure:", row.procedure_name)
+```
+
+### getTypeInfo(sqlType=None)
+
+Returns information about supported SQL data types using `SQLGetTypeInfo`.
+
+If `sqlType` is provided → only that type.
+Otherwise → all supported types.
+
+Attributes returned:
+* `type_name`
+* `data_type`
+* `column_size`
+* `literal_prefix`
+* `literal_suffix`
+* `create_params`
+* `nullable`
+* `case_sensitive`
+* `searchable`
+* `unsigned_attribute`
+* `fixed_prec_scale`
+* `auto_unique_value`
+* `local_type_name`
+* `minimum_scale`
+* `maximum_scale`
+* `sql_data_type`
+* `sql_datetime_sub`
+* `num_prec_radix`
+* `interval_precision`
+
+Example:
+```python
+types = conn.cursor().getTypeInfo()
+for row in types:
+    print(row.type_name, row.data_type)
+```
+
 ## Context Manager
 
 Cursor objects also support the Python context manager syntax (with statement). The main difference is that the context here is tied to the cursor resource, not the transaction itself.
