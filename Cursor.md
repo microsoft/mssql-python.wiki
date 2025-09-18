@@ -381,6 +381,42 @@ print(row)  # Prints the 1st row
 Returns:
 * None → It only changes the position; to get data, use `fetch*` methods.
 
+### setinputsizes(sizes)
+Declare parameter types and sizes before calling `execute` or `executemany`.  
+This can improve performance for bulk inserts and allows overriding automatic type inference.
+
+Arguments  
+- `sizes`: A list of tuples `(sql_type, precision, scale)` for each parameter.  
+  - `sql_type`: SQL type constant (e.g. `SQL_WVARCHAR`, `SQL_INTEGER`, `SQL_DECIMAL`).  
+  - `precision`: Maximum number of digits/length (0 if not applicable).  
+  - `scale`: Decimal places (0 if not applicable).  
+
+Example
+```python
+import mssql_python
+
+conn = mssql_python.connect(connection_string)
+cursor = conn.cursor()
+
+sql = "INSERT INTO product (item, price) VALUES (?, ?)"
+params = [
+    ('bicycle', 499.99),
+    ('ham', 17.95)
+]
+
+# Declare parameter types
+cursor.setinputsizes([
+    (mssql_python.SQL_WVARCHAR, 50, 0),   # NVARCHAR(50)
+    (mssql_python.SQL_DECIMAL, 18, 4)     # DECIMAL(18,4)
+])
+
+cursor.executemany(sql, params)
+```
+> Note:
+> * If fewer entries than parameters are given, remaining ones are inferred automatically.
+> * If more entries are given, extras are ignored.
+> * The input sizes apply only to the next `execute()` or `executemany()` call. After execution, they are reset automatically.
+
 ## Schema Discovery Functions
 
 The following functions return metadata about database objects (`tables`, `columns`, `indexes`, `keys`, `procedures`, and `types`).
