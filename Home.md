@@ -6,6 +6,7 @@ Welcome to the mssql-python wiki!
 - [Connecting Application to SQL Database](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database)
 - [Microsoft Entra ID support](https://github.com/microsoft/mssql-python/wiki/Microsoft-Entra-ID-support)
 - [Python Database APIs and Objects](https://github.com/microsoft/mssql-python/wiki/Python-Database-APIs)
+  - [The mssql_python module](https://github.com/microsoft/mssql-python/wiki/The-mssql_python-module)
   - [Connection](https://github.com/microsoft/mssql-python/wiki/Connection)
   - [Cursor](https://github.com/microsoft/mssql-python/wiki/Cursor)
   - [Row](https://github.com/microsoft/mssql-python/wiki/Row)
