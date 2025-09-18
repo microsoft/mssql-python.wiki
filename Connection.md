@@ -112,6 +112,184 @@ Defaults:
 | SQL_WCHAR     | utf-16le  | SQL_WCHAR  |
 | SQL_WMETADATA | utf-16le  | SQL_WCHAR  |
 
+### execute(sql, *args)
+This function is not part of the Python DB API.
+
+Creates a new Cursor object, executes the given SQL statement, and returns the cursor. This method is intended for convenient one-off queries where explicit cursor management is unnecessary.
+
+Cursors created by execute are tracked internally and automatically cleaned up when they go out of scope, but for long-running applications or loops it is recommended to explicitly call `cursor.close()` to release resources promptly.
+
+Example:
+```python
+import mssql_python
+
+conn = mssql_python.connect(connection_string)
+
+# One-off query with automatic cleanup
+row = conn.execute("SELECT name FROM users WHERE id = ?", 123).fetchone()
+print("User name:", row[0])
+
+# Explicit resource management for large result sets
+cursor = conn.execute("SELECT * FROM large_table")
+try:
+    rows = cursor.fetchall()
+    for row in rows:
+        print(row)
+finally:
+    cursor.close()  # Explicitly close the cursor
+```
+> **Performance & Resource Management Notes**
+> * Each call to execute creates a new cursor. For workloads involving many queries, this may add unnecessary overhead.
+> * Prefer execute for quick, single queries (like fetching one row).
+> * For batch operations or repeated queries in loops, use an explicitly managed cursor or `batch_execute`.
+
+### batch_execute(statements, params, reuse_cursor, auto_close)
+
+This function is not part of the Python DB API.
+
+Executes multiple SQL statements efficiently using a single cursor. It supports parameterized queries, optional cursor reuse, and automatic cursor cleanup.
+
+This is useful for:
+
+* Executing a sequence of statements without repeatedly creating/destroying cursors
+* Batch inserts, updates, or deletes
+* Combining multiple queries in a single operation
+
+Arguments:
+
+* **statements (list[str])** – SQL statements to execute.
+* **params (list, optional)** – Parameter sets corresponding to each statement. Must be the same length as statements.
+* **reuse_cursor (Cursor, optional)** – Use an existing cursor instead of creating a new one.
+* **auto_close (bool)** – Whether to automatically close the cursor after execution (only applies if a new cursor was created).
+
+Returns:
+* A tuple (results, cursor) where:
+ * results is a list of execution results (rowcount for non-SELECT, or fetched rows for queries returning data).
+ * cursor is the cursor used (can be reused if needed).
+
+**Example – multiple statements:**
+```python
+import mssql_python as mssql
+
+conn = mssql.connect("connection_string")
+
+# Execute multiple statements with parameters
+results, _ = conn.batch_execute(
+    [
+        "INSERT INTO users VALUES (?, ?)",
+        "UPDATE stats SET count = count + 1",
+        "SELECT * FROM users"
+    ],
+    [
+        (1, "user1"),   # Parameters for INSERT
+        None,           # No parameters for UPDATE
+        None            # No parameters for SELECT
+    ]
+)
+
+print("Inserted rowcount:", results[0])  # e.g. 1
+print("Updated rowcount:", results[1])  # e.g. 1
+print("Users:", results[2])             # List of rows from SELECT
+```
+
+**Example – cursor reuse:**
+```python
+# Reuse the same cursor for multiple batches
+my_cursor = conn.cursor()
+results, _ = conn.batch_execute(
+    ["SELECT * FROM table1", "SELECT * FROM table2"],
+    reuse_cursor=my_cursor
+)
+
+# Cursor remains open
+my_cursor.execute("SELECT * FROM table3")
+```
+> **Performance & Resource Management Notes**
+> * batch_execute is more efficient than calling execute multiple times, since it avoids creating a new cursor for each statement.
+> * Use `reuse_cursor=True` to keep the cursor alive across batches when executing multiple groups of queries.
+> * Use `auto_close=True` for fire-and-forget workloads where you don’t need to reuse the cursor.
+> * For heavy transactional workloads (e.g., inserting thousands of rows), consider combining batch_execute with parameterized queries for maximum efficiency.
+
+## Output Converters
+
+These functions are not part of the official Python DB API.
+They allow you to customize how values returned from SQL Server are converted into Python objects.
+
+When you fetch results from a query, values are usually returned in default Python types (e.g., str, int, bytes).
+With output converters, you can intercept values of specific SQL types and transform them into more useful Python representations.
+
+> **⚠️ Warning**: Registering an output converter will cause the supplied Python function to be executed on every matching database value.
+> Do not register converters from untrusted sources, as this can result in arbitrary code execution and security vulnerabilities.
+
+### add_output_converter(sqltype, func)
+
+Registers a converter function for a given SQL type.
+Whenever a column of this SQL type is read from the database, the function will be invoked to transform its raw value.
+
+Parameters
+
+* **sqltype**: The integer value representing the SQL type. You can use standard constants (e.g., `SQL_VARCHAR`, `SQL_BINARY`) or SQL Server–specific codes.
+* **func**: A callable that accepts a single parameter (the raw database value).
+
+If the value is `NULL`, the parameter will be None.
+Otherwise, the parameter will be a bytes object.
+The function must return the converted Python object.
+
+Example
+```python
+import mssql_python
+
+def to_str(value: bytes):
+    return value.decode('utf-8') if value is not None else None
+
+conn = mssql_python.connect(conn_str)
+conn.add_output_converter(mssql_python.SQL_VARCHAR, to_str)
+
+cursor = conn.cursor()
+cursor.execute("SELECT CAST('hello' AS VARCHAR(10))")
+print(cursor.fetchone()[0])  # Output: 'hello'
+```
+
+### get_output_converter(sqltype)
+
+Returns the currently registered converter function for a given SQL type.
+If no converter is registered, returns None.
+
+Example
+```python
+prev_converter = conn.get_output_converter(mssql_python.SQL_VARCHAR)
+print(prev_converter)  # <function to_str at 0x...>
+
+# Temporarily replace with a new converter
+conn.add_output_converter(mssql_python.SQL_VARCHAR, lambda v: v.upper().decode('utf-8'))
+```
+
+### remove_output_converter(sqltype)
+
+Unregisters a converter function for a specific SQL type.
+Subsequent reads for this type will use the default conversion.
+
+Example
+```python
+conn.remove_output_converter(mssql_python.SQL_VARCHAR)
+
+cursor.execute("SELECT CAST('world' AS VARCHAR(10))")
+print(cursor.fetchone()[0])  # Default behavior: returns b'world'
+```
+
+### clear_output_converters()
+
+Removes all registered output converters from the connection.
+Useful if you want to reset behavior and start fresh.
+
+Example
+```python
+conn.clear_output_converters()
+
+# All converters removed → values returned in their default form
+cursor.execute("SELECT CAST('reset' AS VARCHAR(10))")
+print(cursor.fetchone()[0])  # b'reset'
+```
 
 ## Connection Attribute
 
@@ -143,6 +321,72 @@ cursor.execute("INSERT INTO T1 (col_1) VALUES (?)", "1234")
 # Changes remain uncommitted until explicitly committed
 conn.commit()
 ```
+
+### searchescape
+
+This property is not part of the Python DB API.
+Returns the ODBC search pattern escape character as provided by `SQLGetInfo(SQL_SEARCH_PATTERN_ESCAPE)`.
+The escape character is used to treat special pattern characters (such as `% `and `_`) literally when writing `LIKE `queries.
+Different drivers may use different escape characters (commonly `\`).
+
+Example – escaping %:
+```python
+import mssql_python
+
+conn = mssql_python.connect(connection_string)
+escape = conn.searchescape
+
+cursor = conn.cursor()
+cursor.execute("CREATE TABLE #test (id INT, text VARCHAR(50))")
+cursor.execute("INSERT INTO #test VALUES (1, 'abc%def'), (2, 'abcdef')")
+
+# Use ESCAPE to treat '%' literally
+query = f"SELECT * FROM #test WHERE text LIKE 'abc{escape}%def' ESCAPE '{escape}'"
+cursor.execute(query)
+rows = cursor.fetchall()
+
+print(rows)  # Only matches 'abc%def'
+```
+Notes
+* The value is driver-specific and may not always be a string.
+* Cached at the connection level for efficiency — repeated calls return the same value.
+* Useful when querying text data that contains wildcard characters.
+
+### timeout
+
+This property is not part of the Python DB API.
+Specifies the timeout (in seconds) for SQL query execution.
+The default is 0, which disables query timeouts.
+Unlike connection timeouts (set during connect()), this applies only to SQL queries run on cursors created from this connection.
+If a query exceeds the timeout, the driver will raise an `OperationalError` (usually with SQLSTATE `HYT00 `or `HYT01`).
+
+Example – setting timeout:
+```python
+import mssql_python
+
+# Set timeout in connection constructor
+conn = mssql_python.connect("connection_string", timeout=30)
+print(conn.timeout)  # 30
+
+# Change timeout dynamically
+conn.timeout = 10
+
+cursor = conn.cursor()
+try:
+    # Query that might run longer than 10 seconds
+    cursor.execute("WAITFOR DELAY '00:00:15'")
+    cursor.fetchall()
+except mssql.OperationalError as e:
+    print("Query timed out:", e)
+```
+Notes
+
+* Setting `timeout = 0` disables query timeouts (default).
+* Affects all cursors created from the connection (cannot be set per cursor).
+* Values must be non-negative integers:
+* Raises `ValueError` if negative.
+* Raises `TypeError `if non-integer.
+* For connection timeouts, use the timeout argument in `mssql_python.connect()`.
 
 ## Context Manager Support
 Connection objects now support the Python context manager syntax (with statement). 
