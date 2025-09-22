@@ -2,7 +2,7 @@
 For those familiar with databases, the concept of transactions is fundamental. A database transaction is a sequence of SQL statements that are executed together as a single unit of work. This ensures that either all the statements are committed to the database, or none of them are, maintaining the database's consistency. Transactions are crucial when multiple updates need to be made to a database, where each individual update could temporarily leave the database in an inconsistent state. A classic example is transferring money between bank accounts, where both the debit from one account and the credit to another must be committed together to avoid discrepancies.
 
 ### Autocommit Mode in mssql-python
-In the mssql-python module, the default behavior is autocommit mode, meaning that each SQL statement is automatically committed to the database as soon as it is executed. This simplifies the process for straightforward operations but is not suitable for complex transactions that need to be managed as a single unit of work.
+In the mssql-python module, the default behavior is manual transaction management (autocommit=False), following the DB API 2.0 specification. This means that transactions must be explicitly committed or rolled back. For simpler operations, you can enable autocommit mode to have each SQL statement automatically committed as soon as it is executed.
 
 ### Example of Autocommit Mode
 ```py
@@ -11,28 +11,28 @@ from mssql_python import connect
 # Establish a connection
 conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;")
 
+# Enable autocommit mode
+conn.setautocommit(True)
+
 # Create a cursor object
 cursor = conn.cursor()
 
 # Execute a SQL statement
 cursor.execute("INSERT INTO Employees (name, age) VALUES ('John Doe', 30)")
 
-# No need to call conn.commit() as autocommit is True by default
+# No need to call conn.commit() as autocommit is True
 ```
 
 ### Manual Transaction Management
-For scenarios requiring more control, you can disable autocommit mode and manage transactions manually. This involves explicitly starting a transaction, committing it, or rolling it back if necessary.
+By default, mssql-python uses manual transaction management (autocommit=False) as per the DB API 2.0 specification. This provides control over transactions, allowing you to explicitly start, commit, or roll back transactions as a single unit of work.
 
-### Disabling Autocommit
-To disable autocommit, set the autocommit attribute of the connection object to False.
+### Default Behavior (Autocommit=False)
+The default behavior requires explicit transaction management:
 ```py
 from mssql_python import connect
 
-# Establish a connection
+# Establish a connection (autocommit=False by default)
 conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;")
-
-# Disable autocommit
-conn.setautocommit(False)
 
 # Create a cursor object
 cursor = conn.cursor()
@@ -53,11 +53,8 @@ If an error occurs during a transaction, you can roll back the changes to mainta
 from mssql_python import connect
 
 try:
-    # Establish a connection
+    # Establish a connection (autocommit=False by default)
     conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;")
-    
-    # Disable autocommit
-    conn.autocommit = False
     
     # Create a cursor object
     cursor = conn.cursor()
