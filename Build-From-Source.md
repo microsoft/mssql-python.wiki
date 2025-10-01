@@ -79,14 +79,14 @@ python setup.py bdist_wheel
 ## **Key Architecture Handling**
 
 1. **Architecture Normalization**:
-   - Windows: `win64/amd64/x64` → `x64`, `win32/x86` → `x86`, `arm64` → `arm64`
+   - Windows: `win64/amd64/x64` → `x64`, `arm64` → `arm64`
    - macOS: Always uses `universal2` for distribution
    - Linux: `x64/amd64` → `x86_64`, `arm64/aarch64` → `arm64`
 
 2. **Build System Support**:
-   - CMake handles universal binaries for macOS (`arm64;x86_64`)
-   - Windows `mssql_python/pybind/build.bat` supports x64, x86, and ARM64
-   - Linux builds are distribution-aware (Debian/Ubuntu vs RHEL)
+   - Windows: `mssql_python/pybind/build.bat` supports x64 and ARM64
+   - macOS: CMake handles universal binaries for macOS (`arm64;x86_64`)
+   - Linux: Builds are distribution-aware (Debian/Ubuntu vs RHEL)
 
 3. **Runtime Loading**:
    - `LoadDriverLibrary()` in `mssql_python/pybind/ddbc_bindings.cpp` handles platform-specific loading
