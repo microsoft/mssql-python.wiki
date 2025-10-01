@@ -4,7 +4,7 @@ This README provides instructions to build the DDBC Bindings for your system and
 
 ## **Key Architecture Handling**
 
-1. **Architecture Normalization** (from `mssql_python/ddbc_bindings.py`):
+1. **Architecture Normalization**:
    - Windows: `win64/amd64/x64` → `x64`, `win32/x86` → `x86`, `arm64` → `arm64`
    - macOS: Always uses `universal2` for distribution
    - Linux: `x64/amd64` → `x86_64`, `arm64/aarch64` → `arm64`
@@ -192,5 +192,7 @@ python -m pytest -v
 ```
 
 ## Building wheel
-Please use the below command to build the wheel
-`python setup.py bdist_wheel`
+Please use the below command to build the wheel.
+```
+python setup.py bdist_wheel
+```
