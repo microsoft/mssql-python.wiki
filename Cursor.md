@@ -166,9 +166,10 @@ Return Value: Always returns the cursor object itself so that you can chain meth
 
 ---
 
-#### Streaming Support in execute() for Large Text Data (`nvarchar(max)` / `varchar(max)`)
+#### Streaming Support for Large Data Types
 
-When inserting or updating very large text fields such as `nvarchar(max)` or `varchar(max)`, the `execute()` method supports **streaming** to efficiently handle large data inputs. Strings exceeding a predefined threshold are transmitted incrementally rather than all at once, helping to reduce memory usage and improve reliability during execution.
+When inserting or updating very large fields such as `nvarchar(max)`, `varchar(max)` or `varbinary(max)`, the driver provides full **streaming** support.
+Data exceeding a predefined threshold are transmitted incrementally rather than all at once, helping to reduce memory usage and ensure reliable performance across execution and fetch workflows.
 
 **Key details:**
 
@@ -179,12 +180,18 @@ The client then sends the data in smaller chunks, and the server processes it pr
 - **Supported data types:**  
   - `varchar(max)` — non-Unicode text, efficient for ASCII or single-byte content  
   - `nvarchar(max)` — Unicode text, suitable for multilingual content, emojis, and special characters
+  - `varbinary(max)` – Arbitrary binary data (e.g., files, blobs, media).
+
+- **Supported Workflows:**
+  - `execute()` – Streaming for single statement execution with large values.
+  - `executemany()` – Streaming for batched parameterized execution (e.g., inserting multiple rows with large max types).
+  - `Fetch APIs` – Streaming retrieval of large max data works seamlessly with:
+     - fetchone() – retrieves a single row with streamed fields.
+     - fetchall() – retrieves all rows while streaming large values row by row.
+     - fetchmany() – retrieves batches of rows with large fields streamed incrementally.
 
 - **Minimizes memory overhead on the client side:**  
-  By streaming large text inputs in manageable chunks, applications avoid loading the entire dataset into memory, enabling efficient handling of massive text fields without compromising stability or performance.
-
-> **Note:**  
-> Support for streaming large binary data in `varbinary(max)` is coming soon, along with additional streaming support in `fetch` operations for `varchar(max)`, `nvarchar(max)` and `varbinary(max)`. These enhancements will further improve handling of large datasets across both insertion and retrieval workflows.
+  By streaming large inputs in manageable chunks, applications avoid loading the entire dataset into memory, enabling efficient handling of massive fields without compromising stability or performance.
 
 ---
 
@@ -686,3 +693,5 @@ How it behaves:
  * Does NOT commit or rollback — that’s handled by the connection’s context manager or manually.
 
 If you want the cursor to simply close after use without affecting transaction handling, with is the simplest approach.
+
+***
