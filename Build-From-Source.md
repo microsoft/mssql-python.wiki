@@ -2,25 +2,6 @@
 
 This README provides instructions to build the DDBC Bindings for your system and documents the platform-specific dependencies.
 
-## **Key Architecture Handling**
-
-1. **Architecture Normalization**:
-   - Windows: `win64/amd64/x64` → `x64`, `win32/x86` → `x86`, `arm64` → `arm64`
-   - macOS: Always uses `universal2` for distribution
-   - Linux: `x64/amd64` → `x86_64`, `arm64/aarch64` → `arm64`
-
-2. **Build System Support**:
-   - CMake handles universal binaries for macOS (`arm64;x86_64`)
-   - Windows `mssql_python/pybind/build.bat` supports x64, x86, and ARM64
-   - Linux builds are distribution-aware (Debian/Ubuntu vs RHEL)
-
-3. **Runtime Loading**:
-   - `LoadDriverLibrary()` in `mssql_python/pybind/ddbc_bindings.cpp` handles platform-specific loading
-   - Windows uses `LoadLibraryW()`
-   - macOS/Linux uses `dlopen()`
-
----
-
 ## Building on Windows
 > Supporting Windows x64 & ARM64 only
 
@@ -81,6 +62,38 @@ This README provides instructions to build the DDBC Bindings for your system and
    - Compile `mssql_python/pybind/ddbc_bindings.cpp` using CMake
    - Generate the `.so` file (e.g., `ddbc_bindings.cp313-universal2.so`)
    - Copy the output SO file to the parent `mssql_python` directory
+
+## Testing
+Please follow the below steps to run all tests.
+```
+export DB_CONNECTION_STRING="your_conn_string"
+python -m pytest -v
+```
+
+## Building wheel
+Please use the below command to build the wheel.
+```
+python setup.py bdist_wheel
+```
+---
+## **Key Architecture Handling**
+
+1. **Architecture Normalization**:
+   - Windows: `win64/amd64/x64` → `x64`, `win32/x86` → `x86`, `arm64` → `arm64`
+   - macOS: Always uses `universal2` for distribution
+   - Linux: `x64/amd64` → `x86_64`, `arm64/aarch64` → `arm64`
+
+2. **Build System Support**:
+   - CMake handles universal binaries for macOS (`arm64;x86_64`)
+   - Windows `mssql_python/pybind/build.bat` supports x64, x86, and ARM64
+   - Linux builds are distribution-aware (Debian/Ubuntu vs RHEL)
+
+3. **Runtime Loading**:
+   - `LoadDriverLibrary()` in `mssql_python/pybind/ddbc_bindings.cpp` handles platform-specific loading
+   - Windows uses `LoadLibraryW()`
+   - macOS/Linux uses `dlopen()`
+
+---
 
 ## Architecture Dependencies Summary
 
@@ -184,15 +197,3 @@ Examples:
 - Linux x86_64: `ddbc_bindings.cp311-x86_64.so`
 - Linux ARM64: `ddbc_bindings.cp311-arm64.so`
 
-## Testing
-Please follow the below steps to run all tests.
-```
-export DB_CONNECTION_STRING="your_conn_string"
-python -m pytest -v
-```
-
-## Building wheel
-Please use the below command to build the wheel.
-```
-python setup.py bdist_wheel
-```
