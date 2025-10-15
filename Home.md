@@ -4,6 +4,7 @@ Welcome to the mssql-python wiki!
 - [Installation Guide](https://github.com/microsoft/mssql-python/wiki/Installation)
 - [Quick Start](https://github.com/microsoft/mssql-python/wiki/Quick-Start)
 - [Connecting Application to SQL Database](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database)
+- [Logging](https://github.com/microsoft/mssql-python/wiki/Logging)
 - [Microsoft Entra ID support](https://github.com/microsoft/mssql-python/wiki/Microsoft-Entra-ID-support)
 - [Python Database APIs and Objects](https://github.com/microsoft/mssql-python/wiki/Python-Database-APIs)
   - [The mssql_python module](https://github.com/microsoft/mssql-python/wiki/The-mssql_python-module)
@@ -15,6 +16,5 @@ Welcome to the mssql-python wiki!
 - [Database Transactions](https://github.com/microsoft/mssql-python/wiki/Database-Transaction-Management)
 - [Calling Stored Procedures](https://github.com/microsoft/mssql-python/wiki/Calling-Stored-Procedures)
 - [Build mssql-python From Source](https://github.com/microsoft/mssql-python/wiki/Build-From-Source)
-- [Logging](https://github.com/microsoft/mssql-python/wiki/Logging)
 - [Known Issues and Unsupported Features](https://github.com/microsoft/mssql-python/wiki/Known-Issues-and-Unsupported-Features)
 
