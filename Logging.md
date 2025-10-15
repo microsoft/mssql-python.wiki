@@ -1,5 +1,3 @@
-# Logging Guide
-
 This guide provides comprehensive information about enabling and using verbose logging in the `mssql-python` driver to diagnose issues, monitor driver behavior, and troubleshoot database operations.
 
 ---
