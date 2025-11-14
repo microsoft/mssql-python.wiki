@@ -24,7 +24,7 @@ The `mssql-python` driver provides robust support for Microsoft Entra ID authent
 | ActiveDirectoryInteractive     | ✅ Yes              | ✅ Yes                  | Interactive login via browser; requires user interaction    |
 | ActiveDirectoryMSI             | ✅ Yes              | ✅ Yes                  | For Azure VMs/containers with managed identity              |
 | ActiveDirectoryServicePrincipal| ✅ Yes              | ✅ Yes                  | Use client ID and secret or certificate                     |
-| ActiveDirectoryIntegrated      | ✅ Yes              | ⚠️ No                   | Only works on Windows                                       |
+| ActiveDirectoryIntegrated      | ✅ Yes              | ✅ Yes                  | Requires Kerberos configuration on Linux/macOS              |
 | ActiveDirectoryDeviceCode      | ✅ Yes              | ✅ Yes                  | Device code flow for authentication                         |
 | ActiveDirectoryDefault         | ✅ Yes              | ✅ Yes                  | Uses default auth based on environment                      |
 
@@ -50,9 +50,11 @@ Encrypt=yes;
 conn = mssql_python.connect(connection_string)
 ```
 
-### 2. Using Integrated Authentication (For Windows Only)
+### 2. Using Integrated Authentication
 
-**Active Directory Integrated Authentication** requires an on-premises Active Directory instance that is federated with Microsoft Entra ID—typically using Active Directory Federation Services (AD FS). When you're signed in to a domain-joined machine, this mode enables seamless access to Azure SQL data sources without prompting for credentials.
+**Active Directory Integrated Authentication** enables seamless, passwordless authentication using Kerberos tickets. This method allows users to connect to Azure SQL data sources without explicitly providing credentials in the connection string.
+
+On Windows, this mode works with domain-joined machines federated with Microsoft Entra ID (typically via Active Directory Federation Services). On Linux and macOS, it requires proper Kerberos configuration to obtain and cache tickets for authentication.
 
 Below is an example of how to use this authentication method with `mssql_python`:
 
@@ -68,12 +70,20 @@ Encrypt=yes;
 
 conn = mssql_python.connect(connection_string)
 ```
-#### Requirements
 
-- **Windows Operating System**  
-- **Domain-Joined Machine**  
-- **Network Connectivity**  
-- **Kerberos Configuration**
+#### Platform-Specific Requirements
+
+**Windows:**
+- Domain-joined machine with Active Directory federated to Microsoft Entra ID  
+- Network connectivity to domain controllers
+- Proper Kerberos/SSPI configuration
+
+**Linux/macOS:**
+- Kerberos client installed and configured (`krb5.conf`)
+- Valid Kerberos ticket obtained via `kinit` command
+- Network connectivity to Kerberos Key Distribution Center (KDC)
+
+> ℹ️ **Note:** On Linux/macOS, ensure your Kerberos ticket is valid before attempting to connect. Tickets typically expire after a set period and need to be renewed using `kinit`.
 
 ### 3. Using Interactive Authentication
 
