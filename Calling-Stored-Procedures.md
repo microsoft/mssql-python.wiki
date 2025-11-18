@@ -12,7 +12,7 @@ To call a stored procedure named usp_NoParameters that does not require any para
 from mssql_python import connect
 
 # Establish a connection
-conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;")
+conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;Encrypt=yes;")
 
 # Create a cursor object
 cursor = conn.cursor()
@@ -89,7 +89,7 @@ This will produce the following output:
 ```
 
 Notice that the result sets created by the stored procedure are returned first, followed by the result set with the output parameter as returned by the SELECT statement in the anonymous code block.
-
+> Note: nextset() returns TRUE if another result set exists, None otherwise (not FALSE)
 ### Example with Return Values
 
 For a SQL Server stored procedure with a return value, you can use a similar approach:
@@ -106,3 +106,4 @@ return_value = cursor.fetchval()
 print(return_value)
 ```
 This will retrieve the return value from the stored procedure and print it.
+> Note: fetchval() is a mssql-python convenience method (not part of DB API 2.0 standard) that returns the first column of the first row.
