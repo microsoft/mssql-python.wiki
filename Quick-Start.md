@@ -202,7 +202,7 @@ conn.commit()
 
 Autocommit mode determines whether each SQL statement is immediately committed to the database or if you must explicitly commit changes. When autocommit is enabled, every change you make to the database is instantly saved. When it is disabled, any changes remain pending until you call commit. This allows for transactions that can be rolled back on errors. Autocommit is commonly set during connection initialization or updated at runtime if your application workflow requires fine-grained transaction control. 
 
-By default, the connection is initialized with `autocommit` set to True. This means that each SQL statement is committed immediately. If you need transactional control (i.e., the ability to roll back), set autocommit to False and call the commit or rollback methods explicitly. 
+By default, the connection is initialized with `autocommit` set to False. This means transactional control (i.e., the ability to roll back), call the commit or rollback methods explicitly. If you need that each SQL statement is committed immediately, set autocommit to True.
 
 It is important to know that you must call `conn.commit()` when `autocommit` is set to False. If you don't your changes will not be saved.
 
@@ -211,7 +211,6 @@ To retrieve the current mode use the `autocommit` property. To set or change the
 ```python
 conn = connect("Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection=yes;", autocommit=True)
 
-# True by default
 print("Default autocommit:", conn.autocommit)    
 
 # Switch to manual commit mode
