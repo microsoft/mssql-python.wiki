@@ -1,7 +1,7 @@
 # Installation Guide
 
 > **Note:**
-> This project is currently in Public Preview, meaning it is still under active development. We are working on core functionalities and gathering more feedback before GA. Please use with caution and avoid production environments.
+> mssql-python is now generally available. While the driver is production-ready, we continue to add features and improvements. Please report any issues on [GitHub](https://github.com/microsoft/mssql-python).
 > 
 
 **Windows:** mssql-python can be installed with [pip](http://pypi.python.org/pypi/pip)
@@ -17,13 +17,13 @@ pip install mssql-python
 **Linux:** mssql-python can be installed with [pip](http://pypi.python.org/pypi/pip)
 ```bash
 # For Alpine
-apk add libtool krb5-libs krb5-dev
+apk add libtool krb5-libs krb5-dev krb5 (added Kerberos client tools)
 
 # For Debian/Ubuntu  
-apt-get install -y libltdl7 libkrb5-3 libgssapi-krb5-2
+apt-get install -y libltdl7 libkrb5-3 libgssapi-krb5-2 krb5-user (added Kerberos client tools)
 
 # For RHEL
-dnf install -y libtool-ltdl krb5-libs
+dnf install -y libtool-ltdl krb5-libs krb5-workstation (added Kerberos client tools)
 
 # For SUSE
 zypper install -y libltdl7 libkrb5-3 libgssapi-krb5-2
