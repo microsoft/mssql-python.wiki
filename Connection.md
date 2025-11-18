@@ -514,14 +514,11 @@ mssql_python.pooling(enabled=False)
 ### How Connections Are Classified
 To avoid reusing bad connections, the pool uses the following internal checks:
 
-1. Alive vs. Dead Connection
-A connection is considered dead if the underlying ODBC attribute indicates the connection has dropped (e.g., network loss, login timeout). Dead connections are discarded immediately and never reused.
+1. Alive vs. Dead Connection: A connection is considered dead if the underlying ODBC attribute indicates the connection has dropped (e.g., network loss, login timeout). Dead connections are discarded immediately and never reused.
 
-2. Resettable vs. Non-resettable Connection
-Before a connection can be reused, the driver attempts to reset the session state. If reset fails, the connection is closed and not returned to the pool.
+2. Resettable vs. Non-resettable Connection: Before a connection can be reused, the driver attempts to reset the session state. If reset fails, the connection is closed and not returned to the pool.
 
-3. Idle Connection
-Each connection tracks its last usage timestamp. A connection is considered idle if: now - lastUsed >= idle_timeout. Idle stale connections are purged before the pool tries to reuse any.
+3. Idle Connection: Each connection tracks its last usage timestamp. A connection is considered idle if: now - lastUsed >= idle_timeout. Idle stale connections are purged before the pool tries to reuse any.
 
 ### How Pooling Works
 The pooling mechanism follows a health-first reuse strategy to guarantee connection correctness and stability.
