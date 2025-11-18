@@ -39,7 +39,10 @@ searchescape | Property | Escape char for LIKE patterns.
 Context manager (with) | Feature | Ensures cleanup + correct commit/rollback.
 Exception exposure | Feature | All DB API exceptions available via connection.
 Connection Pooling | Feature | Built-in client-side pooling.
-
+getinfo() | Method | Driver/Database metadata.
+getencoding() | Method | Current text encoding settings
+getdecoding() | Method | Returns decoding settings for specified SQL type.
+set_attr() | Method | Sets connection attributes.
 
 ## Cursor Class
 
@@ -88,6 +91,7 @@ API / Name | Type / Feature | Description
 -- | -- | --
 Row object | Object | Represents a single row; supports column access by name or index; iterable.
 cursor_description | Attribute (Row) | Copy of Cursor.description from the cursor that created the row.
+lowercase | Attribute | Case-insensitive column access when global lowercase=True
 
 
 ## Exception Classes
