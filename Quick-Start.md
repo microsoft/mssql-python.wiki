@@ -16,7 +16,8 @@ conn = mssql_python.connect(conn_str)
 # Connection object will return cursor
 cursor = conn.cursor()
 ```
-> TODO: There are lots of options when connecting the database through connect() method. Refer to Connecting to Databases section for more details.
+> Note: See the [Connection to SQL Database](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database)
+ and [Microsoft Entra ID support](https://github.com/microsoft/mssql-python/wiki/Microsoft-Entra-ID-support) documentation for setup details.
 
 
 ## Reading Data Using SELECT
