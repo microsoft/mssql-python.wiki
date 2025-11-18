@@ -1,4 +1,4 @@
-This page documents the **global attributes and functions** available directly from the `mssql_python` module. These apply across all connections and cursors created using `mssql_python`.
+The mssql_python module provides a set of global attributes and functions that are accessible across all connections and cursors created using mssql_python. These features are designed to work consistently, regardless of the specific connection or cursor instance, ensuring a unified experience when interacting with Microsoft SQL Server through Python.
 
 ## Global Attributes (Read-Only)
 
