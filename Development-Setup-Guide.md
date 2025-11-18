@@ -14,7 +14,7 @@ This mssql-python module helps developers set up their development environment f
 
 ### Required Software
 1. **Visual Studio Code** (latest version)
-2. **Python 3.8+** (Python 3.13+ recommended)
+2. **Python 3.10+** (Python 3.13+ recommended)
 3. **clang-format** (version 10+)
 4. **Git** (for version control)
 
