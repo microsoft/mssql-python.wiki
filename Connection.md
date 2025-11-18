@@ -2,7 +2,7 @@
 
 The `connect()` function simplifies creating a connection to SQL Server by returning a Connection object. Internally, it initializes and configures connection handle, processes the provided connection string, and attempts to establish a session with the target database. 
 
-The Connection Class itself supports fundamental DB-API 2.0 features, you can create cursors to run SQL statements, control transactional behavior via methods like `commit` and `rollback`, and close the connection once you’re done. By default, `autocommit` mode is set to `False`, meaning all statements are committed immediately—if you need explicit transactional control, simply set `setautocommit(False)` and invoke `commit` or `rollback` as needed. 
+The Connection Class itself supports fundamental DB-API 2.0 features, you can create cursors to run SQL statements, control transactional behavior via methods like `commit` and `rollback`, and close the connection once you’re done. By default, `autocommit` mode is set to `False`, which means transactions must be explicitly committed using `commit()` or discarded using `rollback()`. This provides full transactional control, allowing you to group multiple statements together. If you prefer automatic commits after each statement, set `autocommit` to `True` using `setautocommit(True)`.
 
 The connection string traditionally indicates the database server, the specific database to connect to, driver settings, and security details (e.g., Trusted Connection). You can include a port number in `server port` syntax. If only a server name is included, port 1433 is assumed.
 
