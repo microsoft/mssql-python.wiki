@@ -209,15 +209,21 @@ It is important to know that you must call `conn.commit()` when `autocommit` is 
 To retrieve the current mode use the `autocommit` property. To set or change the current mode, use `setautocommit()` function.   
 
 ```python
-conn = connect("Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection=yes;", autocommit=True)
+# By default, autocommit is False
+conn = connect("Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection=yes;")
 
-print("Default autocommit:", conn.autocommit)    
+print("Default autocommit:", conn.autocommit)  # Should print: False
 
-# Switch to manual commit mode
+# Switch to autocommit mode if needed
+conn.setautocommit(True)
+
+# Later, switch back to manual commit mode
 conn.setautocommit(False)
-                        
+
+cursor = conn.cursor()
 deleted = cursor.execute("DELETE FROM T1 WHERE col_1 <> 'Apple'").rowcount
 
-# Commit the statement, else changes will be lost
-conn.commit()                                    
+# Since autocommit is False, you must commit to persist the change
+conn.commit()
+                                    
 ```
