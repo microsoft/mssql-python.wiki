@@ -1,6 +1,10 @@
 # Build Instructions for Developers (DDBC Bindings)
 
-This README provides instructions to build the DDBC Bindings for your system and documents the platform-specific dependencies.
+This guide provides instructions to build the DDBC Bindings for your system and documents the platform-specific dependencies.
+
+## Requirements:
+- Python 3.10 or higher
+- CMake (for building)
 
 ## Building on Windows
 > Supporting Windows x64 & ARM64 only
@@ -28,12 +32,14 @@ This README provides instructions to build the DDBC Bindings for your system and
     - Compile `mssql_python/pybind/ddbc_bindings.cpp` using CMake and create properly versioned PYD file (`ddbc_bindings.cp313-amd64.pyd`)
     - Move the built PYD file to the parent `mssql_python` directory
 
+Built module will be placed in mssql_python/ directory
+
 ## Building on MacOS
 > Supporting Apple Silicon Chip M Series (ARM64) as well as Intel based processors (x86_64)
 
 1. **Install CMake & PyBind11**
    ```bash
-   brew install cmake
+   brew install cmake (Or download from https://cmake.org/download/)
    pip install pybind11
    ```
 
@@ -47,7 +53,7 @@ This README provides instructions to build the DDBC Bindings for your system and
      ```
 
    > ✅ **Why this step is important**: This package provides development headers (`sql.h`, `sqlext.h`) and the dynamic library (`libmsodbcsql.18.dylib`) required for building `ddbc_bindings`.  
-   > In future versions, we plan to bundle these headers as a developer SDK inside the `mssql-python` package itself. This will allow full cross-platform compatibility and remove the need for system-level ODBC driver installations during development builds.
+   > We are evaluating bundling these headers in future versions, as a developer SDK inside the `mssql-python` package itself. This will allow full cross-platform compatibility and remove the need for system-level ODBC driver installations during development builds.
 
 3. Navigate to the `pybind` directory & run the build script:
    ```bash
@@ -63,10 +69,13 @@ This README provides instructions to build the DDBC Bindings for your system and
    - Generate the `.so` file (e.g., `ddbc_bindings.cp313-universal2.so`)
    - Copy the output SO file to the parent `mssql_python` directory
 
+Built module will be placed in mssql_python/ directory
+
 ## Testing
 Please follow the below steps to run all tests.
 ```
 export DB_CONNECTION_STRING="your_conn_string"
+(Example: export DB_CONNECTION_STRING="Server=localhost;Database=test;UID=sa;PWD=YourPassword;Encrypt=no;TrustServerCertificate=yes;")
 python -m pytest -v
 ```
 
