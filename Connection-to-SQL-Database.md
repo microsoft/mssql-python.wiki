@@ -53,7 +53,7 @@ Entra ID authentication is now fully supported on Windows, macOS, and Linux. Pla
 | ActiveDirectoryDeviceCode | ✅ Yes | ✅ Yes | Device code flow for authentication; suitable for environments without browser access |
 | ActiveDirectoryDefault | ✅ Yes | ✅ Yes | Uses default authentication method based on environment and configuration |
 
-> For more information on Entra ID please refer this [Entra ID authentication is now fully supported on Windows, macOS, and Linux. Platform-specific requirements are outlined in the table below](https://github.com/microsoft/mssql-python/wiki/Microsoft-Entra-ID-support)
+> For more details on these authentication methods, refer to the [Microsoft Entra ID support documentation](https://github.com/microsoft/mssql-python/wiki/Microsoft-Entra-ID-support)
 
 
 Following are the methods and attributes exposed through [Connection Class](https://github.com/microsoft/mssql-python/wiki/Connection):
