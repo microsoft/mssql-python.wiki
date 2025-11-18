@@ -388,7 +388,7 @@ Notes
 * Raises `TypeError `if non-integer.
 * For connection timeouts, use the timeout argument in `mssql_python.connect()`.
 
-## Context Manager Support
+## Context Manager
 Connection objects now support the Python context manager syntax (with statement). 
 Using `with` on a Connection object ensures:
 * Automatic commit if everything succeeds.
@@ -436,8 +436,9 @@ How It Behaves
  * This prevents resource leaks (open connections that aren’t properly closed).
 
 This makes transaction handling simpler and reduces boilerplate code.
+> For full details, see the blog post: [Simplifying Resource Management in mssql-python through Context Manager](https://devblogs.microsoft.com/python/simplifying-resource-management-in-mssql-python-through-context-manager/)
 
-## Exception Support
+## Exceptions
 The DB-API 2.0 standard defines a set of exception classes—such as `Error`, `ProgrammingError`, `DatabaseError`, `OperationalError`, and more—that are essential for robust database error handling.
 
 You can now catch exceptions using a connection instance,
