@@ -89,7 +89,7 @@ This will produce the following output:
 ```
 
 Notice that the result sets created by the stored procedure are returned first, followed by the result set with the output parameter as returned by the SELECT statement in the anonymous code block.
-> Note: nextset() returns TRUE if another result set exists, None otherwise (not FALSE)
+> Note: nextset() returns TRUE if another result set exists, False otherwise
 ### Example with Return Values
 
 For a SQL Server stored procedure with a return value, you can use a similar approach:
