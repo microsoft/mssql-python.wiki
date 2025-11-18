@@ -309,13 +309,13 @@ Behavior:
 ```python
 from mssql_python import connect
 
-# By default, autocommit is True
+# By default, autocommit is False
 conn = connect("Server=<your_server_name>,<port>;Database=<your_db_name>;Trusted_Connection=yes;")
-# Prints True since autocommit is enabled
+# Prints False since autocommit is disabled
 print("Autocommit:", conn.autocommit)
 
-# Disable autocommit
-conn.setautocommit(False)
+# Enable autocommit
+conn.setautocommit(True)
 cursor = conn.cursor()
 cursor.execute("INSERT INTO T1 (col_1) VALUES (?)", "1234")
 # Changes remain uncommitted until explicitly committed
