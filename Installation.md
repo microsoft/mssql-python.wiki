@@ -26,10 +26,7 @@ apt-get install -y libltdl7 libkrb5-3 libgssapi-krb5-2 krb5-user (added Kerberos
 dnf install -y libtool-ltdl krb5-libs krb5-workstation (added Kerberos client tools)
 
 # For SUSE
-zypper install -y libltdl7 libkrb5-3 libgssapi-krb5-2
-
-# For SUSE/openSUSE
-zypper install -y libltdl7
+zypper install -y libltdl7 libkrb5-3 libgssapi-krb5-2 krb5-client (added Kerberos client tools)
 
 pip install mssql-python
 ```
