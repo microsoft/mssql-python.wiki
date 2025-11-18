@@ -112,6 +112,18 @@ Defaults:
 | SQL_WCHAR     | utf-16le  | SQL_WCHAR  |
 | SQL_WMETADATA | utf-16le  | SQL_WCHAR  |
 
+### getinfo()
+Retrieves driver or data-source–specific information using the ODBC SQLGetInfo interface.
+
+Parameters:
+* info_type: An integer constant specifying which information to query.
+Refer to the ODBC SQLGetInfo documentation for supported values (e.g., SQL_DRIVER_NAME, SQL_DBMS_VER, SQL_MAX_COLUMN_NAME_LEN, etc.).
+
+Returns a value whose type depends on the requested information:
+string, integer, boolean, or None if unavailable. It raises:
+* DatabaseError – If the driver or data source fails to return the information.
+* InterfaceError – If the connection is closed.
+
 ### execute(sql, *args)
 This function is not part of the Python DB API.
 
