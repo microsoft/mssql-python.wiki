@@ -511,6 +511,41 @@ mssql_python.pooling(enabled=False)
 * `idle_timeout (int)` – Time (in seconds) after which idle connections are evicted from the pool.  
 * `enabled (bool)` – Whether to enable or disable pooling. Defaults to True.
 
+### How Connections Are Classified
+To avoid reusing bad connections, the pool uses the following internal checks:
+
+1. Alive vs. Dead Connection
+A connection is considered dead if the underlying ODBC attribute indicates the connection has dropped (e.g., network loss, login timeout). Dead connections are discarded immediately and never reused.
+
+2. Resettable vs. Non-resettable Connection
+Before a connection can be reused, the driver attempts to reset the session state. If reset fails, the connection is closed and not returned to the pool.
+
+3. Idle Connection
+Each connection tracks its last usage timestamp. A connection is considered idle if: now - lastUsed >= idle_timeout. Idle stale connections are purged before the pool tries to reuse any.
+
+### How Pooling Works
+The pooling mechanism follows a health-first reuse strategy to guarantee connection correctness and stability.
+
+**Acquire:**
+1. Remove any stale (idle-expired) connections from the pool.
+2. Attempt to reuse an existing connection:
+   * Check isAlive()
+   * Call reset() to reset the session state
+   * If both succeed, return this connetcion.
+3. If no reusable connection exists and the pool is under max_size, a new connection is created.
+4. If the pool is at capacity and no valid connection is available, an error is raised indicating that no connections can be acquired.
+
+**Release:**
+1. If the pool has capacity, the returned connection is added back for reuse.
+2. If the pool is already at max_size, the connection is closed immediately instead of being pooled.
+
+**Per-Connection-String Isolation**
+1. Each unique connection string maintains its own independent pool.
+2. Pools do not share or reuse connections across different connection strings.
+
+**Shutdown**
+1. ConnectionPoolManager.closePools() gracefully closes all pooled connections during Python interpreter shutdown.
+
 ### **Benefits**
 * Faster performance for applications making frequent connections. 
 * Reduced load on the database server. 
