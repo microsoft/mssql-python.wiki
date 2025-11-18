@@ -133,7 +133,7 @@ The attribute simplifies writing polymorph code in multi-connection environments
 Closes the cursor immediately and frees the associated resources.
 Once closed, the cursor cannot be used again for additional SQL statements or fetch operations.
 
-### execute(operation, parameters, use_prepare) 
+### execute(operation, *parameters, use_prepare, reset_cursor) 
 
 Prepares and executes a SQL statement (e.g., SELECT, INSERT, DELETE, UPDATE).
 operation is a string containing SQL; parameters is an optional tuple/list of parameter values.
