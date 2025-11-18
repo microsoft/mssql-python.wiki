@@ -33,6 +33,7 @@ zypper install -y libltdl7
 
 pip install mssql-python
 ```
+> **Note:** If you plan to use **ActiveDirectoryIntegrated** authentication, the Kerberos client tools (`krb5-user`, `krb5-workstation`, or `krb5-client` depending on your distribution) are required for obtaining and managing Kerberos tickets. See the [Microsoft Entra ID support](Microsoft-Entra-ID-support.md#2-using-integrated-authentication) documentation for setup details.
 
 ### Supported Platforms
  
