@@ -41,7 +41,7 @@ In this release, it is recommended to use only the specified attributes as other
 * **Connection Timeout**: Specifies the duration (in seconds) to wait for a connection to the server before terminating the attempt and generating an error.
 
 
-EntraID authentication is now fully supported on MacOS and Linux but with certain limitations as mentioned in the table:
+Entra ID authentication is now fully supported on Windows, macOS, and Linux. Platform-specific requirements are outlined in the table below:
 
 | Authentication Method | Windows Support | macOS/Linux Support | Notes |
 |----------------------|----------------|---------------------|-------|
@@ -53,7 +53,7 @@ EntraID authentication is now fully supported on MacOS and Linux but with certai
 | ActiveDirectoryDeviceCode | ✅ Yes | ✅ Yes | Device code flow for authentication; suitable for environments without browser access |
 | ActiveDirectoryDefault | ✅ Yes | ✅ Yes | Uses default authentication method based on environment and configuration |
 
-> For more information on Entra ID please refer this [document](https://github.com/microsoft/mssql-python/wiki/Microsoft-Entra-ID-support)
+> For more information on Entra ID please refer this [Entra ID authentication is now fully supported on Windows, macOS, and Linux. Platform-specific requirements are outlined in the table below](https://github.com/microsoft/mssql-python/wiki/Microsoft-Entra-ID-support)
 
 
 Following are the methods and attributes exposed through [Connection Class](https://github.com/microsoft/mssql-python/wiki/Connection):
