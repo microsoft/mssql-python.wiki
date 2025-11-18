@@ -7,7 +7,7 @@ Currently, we are tracking known issues and bugs through "Github Issues" section
 
 1. Following [Cursor Methods](https://peps.python.org/pep-0249/#cursor-methods) DBAPIs:
    
-   Methods: `setinputsize()`, `setoutputsize()`, `callproc()`
+   Methods: `setinputsize()`, `setoutputsize()`
   
    Param Types: `Inputoutput`, `Output`
    
