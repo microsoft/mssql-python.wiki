@@ -5,11 +5,11 @@ For those familiar with databases, the concept of transactions is fundamental. A
 In the mssql-python module, the default behavior is manual transaction management (autocommit=False), following the DB API 2.0 specification. This means that transactions must be explicitly committed or rolled back. For simpler operations, you can enable autocommit mode to have each SQL statement automatically committed as soon as it is executed.
 
 ### Example of Autocommit Mode
-```py
+```python
 from mssql_python import connect
 
 # Establish a connection
-conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;")
+conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;Encrypt=yes;")
 
 # Enable autocommit mode
 conn.setautocommit(True)
@@ -28,11 +28,11 @@ By default, mssql-python uses manual transaction management (autocommit=False) a
 
 ### Default Behavior (Autocommit=False)
 The default behavior requires explicit transaction management:
-```py
+```python
 from mssql_python import connect
 
 # Establish a connection (autocommit=False by default)
-conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;")
+conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;Encrypt=yes;")
 
 # Create a cursor object
 cursor = conn.cursor()
@@ -49,12 +49,12 @@ conn.close()
 
 ### Rolling Back Transactions
 If an error occurs during a transaction, you can roll back the changes to maintain data integrity.
-```py
+```python
 from mssql_python import connect
 
 try:
     # Establish a connection (autocommit=False by default)
-    conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;")
+    conn = connect("Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;Encrypt=yes;")
     
     # Create a cursor object
     cursor = conn.cursor()
@@ -90,8 +90,8 @@ COMMIT TRANSACTION
 ```
 
 In Python would be:
-```py
-conn = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;', autocommit=False)
+```python
+conn = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;Encrypt=yes;', autocommit=False)
 cursor = conn.cursor()
 cursor.execute("UPDATE T1 SET ...")
 cursor.execute("DELETE FROM T1 WHERE ...")
@@ -105,10 +105,10 @@ conn.close()
 As you can see, no database transaction is explicitly opened, but they are explicitly committed.
 
 ### Cursors Do NOT Control Database Transactions
-It is important to understand that database transactions are managed through connections, not cursors. Cursors are simply tools to execute SQL statements and manage their results. Transactions are committed or rolled back at the connection level. While there is a commit() function on the Cursor object, it merely calls commit() on the cursor's parent Connection object. When commit() is called on a connection, all updates from all cursors on that connection are committed together. For example:
+It is important to understand that database transactions are managed through connections, not cursors. All cursors on a connection share the same transaction context. Cursors are simply tools to execute SQL statements and manage their results. Transactions are committed or rolled back at the connection level. While there is a commit() function on the Cursor object, it merely calls commit() on the cursor's parent Connection object. When commit() is called on a connection, all updates from all cursors on that connection are committed together. For example:
 
-```py
-conn = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;', autocommit=False)
+```python
+conn = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;Encrypt=yes;', autocommit=False)
 
 # Create two cursors on the same connection
 cursor1 = conn.cursor()
@@ -128,11 +128,11 @@ conn.close()
 
 ### Concurrent Database Transactions
 If you need separate concurrent transactions, you will likely need to create a separate connection object for each transaction. For example:
-```py
+```python
 # Create two connections (with cursors), one for each transaction
-conn1 = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;', autocommit=False)
+conn1 = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;Encrypt=yes;', autocommit=False)
 cursor1 = conn1.cursor()
-conn2 = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;', autocommit=False)
+conn2 = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;Encrypt=yes;', autocommit=False)
 cursor2 = conn2.cursor()
 
 # Execute the first transaction, but don't commit
@@ -150,6 +150,9 @@ conn1.commit()
 conn2.close()
 conn1.close()
 ```
+
+### Connection Pooling and Transactions
+When using connection pooling (enabled by default), ensure transactions are properly committed or rolled back before connections return to the pool to avoid transaction leakage.
 
 ### Always Remember to Commit!
 When autocommit is set to False, you must explicitly commit a transaction; otherwise, it will likely be rolled back eventually. For example, when a connection is closed using the close() function, a rollback is always issued. If a Connection object goes out of scope before being closed (e.g., due to an exception), it is automatically deleted by Python, and a rollback is issued as part of the deletion process. The default behavior of the database is to roll back transactions, so always remember to commit your transactions.
