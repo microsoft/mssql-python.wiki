@@ -1,4 +1,4 @@
-This guide explains how to use the logging system in mssql-python for comprehensive diagnostics and troubleshooting.
+The mssql-python module includes a comprehensive logging system designed for diagnostics and troubleshooting. This logging system provides detailed visibility into driver operations, enabling developers to efficiently debug connection issues, query execution, and internal driver behavior.
 
 ## Table of Contents
 
