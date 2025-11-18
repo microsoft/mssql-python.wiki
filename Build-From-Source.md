@@ -32,7 +32,7 @@ This guide provides instructions to build the DDBC Bindings for your system and 
     - Compile `mssql_python/pybind/ddbc_bindings.cpp` using CMake and create properly versioned PYD file (`ddbc_bindings.cp313-amd64.pyd`)
     - Move the built PYD file to the parent `mssql_python` directory
 
-Built module will be placed in mssql_python/ directory
+> Built module will be placed in mssql_python/ directory
 
 ## Building on MacOS
 > Supporting Apple Silicon Chip M Series (ARM64) as well as Intel based processors (x86_64)
@@ -69,7 +69,7 @@ Built module will be placed in mssql_python/ directory
    - Generate the `.so` file (e.g., `ddbc_bindings.cp313-universal2.so`)
    - Copy the output SO file to the parent `mssql_python` directory
 
-Built module will be placed in mssql_python/ directory
+> Built module will be placed in mssql_python/ directory
 
 ## Testing
 Please follow the below steps to run all tests.
