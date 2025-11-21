@@ -2,76 +2,245 @@
 
 This mssql-python module helps developers set up their development environment for the mssql-python project with automatic code formatting and linting.
 
+## 🚀 Quick Start (Recommended)
+
+**For VS Code users** - Everything is automated!
+
+1. **Clone the repository**
+   ```powershell
+   git clone https://github.com/microsoft/mssql-python.git
+   cd mssql-python
+   ```
+
+2. **Open in VS Code**
+   ```powershell
+   code .
+   ```
+
+3. **Install recommended extensions**
+   - A notification will appear: **"This workspace has extension recommendations"**
+   - Click **"Install All"** or **"Show Recommendations"**
+   - VS Code will automatically install all required formatters and linters
+
+4. **Start coding!**
+   - All settings are pre-configured in `.vscode/settings.json`
+   - Save any file (`Ctrl+S`) and it auto-formats automatically ✨
+   - Linting runs in real-time
+
+**That's it!** No manual configuration needed. The repository includes:
+- ✅ `.vscode/extensions.json` - Automatic extension recommendations
+- ✅ `.vscode/settings.json` - Pre-configured formatter and linter settings
+- ✅ `.clang-format` - C++ formatting rules
+- ✅ `pyproject.toml` & `.flake8` - Python linting configuration
+
+---
+
 ## Table of Contents
+- [Quick Start](#quick-start-recommended)
+- [What's Included in This PR](#whats-included-in-this-pr)
 - [Prerequisites](#prerequisites)
-- [VS Code Extensions](#vs-code-extensions)
+- [VS Code Setup](#vs-code-setup)
 - [Automatic Formatting](#automatic-formatting)
 - [Linting Configuration](#linting-configuration)
-- [Verification](#verification)
+- [CI/CD Integration](#cicd-integration)
 - [Troubleshooting](#troubleshooting)
+
+---
+
+## 📦 What's Included in This PR
+
+This PR adds comprehensive auto-formatting and linting configuration to streamline development:
+
+### New Files Added
+
+#### 1. `.vscode/extensions.json` ⭐
+**Purpose:** Automatically recommends required VS Code extensions
+
+**What it does:**
+- When developers open this repository in VS Code, they see a notification
+- One click installs all necessary formatters and linters
+- Ensures everyone uses the same development tools
+
+**Extensions recommended:**
+- **Python:** `ms-python.python`, `ms-python.vscode-pylance`, `ms-python.black-formatter`, `ms-python.pylint`, `ms-python.flake8`, `ms-python.autopep8`
+- **C++:** `ms-vscode.cpptools`, `ms-vscode.cpptools-extension-pack`, `xaver.clang-format`, `mine.cpplint`
+- **Git (optional):** `github.vscode-pull-request-github`, `eamodio.gitlens`
+
+**Developer experience:**
+```
+📢 VS Code Notification: 
+   "This workspace has extension recommendations. 
+    Would you like to install them?"
+    
+    [Install All] [Show Recommendations] [Ignore]
+```
+
+#### 2. `.vscode/settings.json` ⭐
+**Purpose:** Pre-configured workspace settings for consistent formatting
+
+**What it configures:**
+- ✅ Enables `formatOnSave` for all files
+- ✅ Sets Black as default Python formatter (100-char line length)
+- ✅ Sets clang-format as default C++ formatter (100-char line length)
+- ✅ Configures all linters (Pylint, Flake8, cpplint) with project rules
+- ✅ Enables Pylance type checking with inlay hints
+- ✅ Automatic import organization on save
+
+**Key settings:**
+```json
+{
+  "editor.formatOnSave": true,
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.formatOnSave": true
+  },
+  "[cpp]": {
+    "editor.defaultFormatter": "xaver.clang-format",
+    "editor.formatOnSave": true
+  },
+  "black-formatter.args": ["--line-length=100"],
+  "cpplint.lineLength": 100
+}
+```
+
+#### 3. `.clang-format`
+**Purpose:** C++ code formatting rules (enforced by clang-format)
+
+**Configuration:**
+- **Style:** LLVM-based with Microsoft modifications
+- **Line length:** 100 characters
+- **Indent:** 4 spaces, no tabs
+- **Comment spacing:** Minimum 2 spaces before inline comments (cpplint compliant)
+- **Pointer alignment:** Left (`int* ptr`, not `int *ptr`)
+
+#### 4. `pyproject.toml` & `.flake8`
+**Purpose:** Python linting and formatting configuration
+
+**Configuration:**
+- **Black line length:** 100 characters
+- **Flake8 ignores:** `E203`, `W503`, `E501`, `E722`, `F401`, `F841`, `W293`, `W291`, `F541`, `F811`, `E402`, `E711`, `E712`, `E721`, `F821`
+- **Pylint disabled rules:** `fixme`, `no-member`, `too-many-arguments`, `invalid-name`, etc.
+
+#### 5. `.github/workflows/lint-check.yml`
+**Purpose:** Automated CI/CD linting checks on every PR
+
+**What it checks:**
+- ✅ **Blocking (must pass):** Black formatting for Python files
+- ℹ️ **Informational (warnings only):** Flake8, Pylint, clang-format, cpplint
+
+**Workflow triggers:**
+- Pull requests to `main` or `develop` branches
+- Changes to `.py`, `.cpp`, `.c`, `.h`, `.hpp` files
+- Changes to config files (`.flake8`, `pyproject.toml`, `.clang-format`)
+
+### Modified Files
+
+#### `.gitignore`
+- Updated to allow tracking of `.vscode/extensions.json` and `.vscode/settings.json`
+- While `.vscode/*` remains ignored, these specific config files are tracked using `git add -f`
+- This ensures shared configuration without tracking personal VS Code preferences
+
+### ✨ Benefits for Developers
+
+**🚀 Zero Manual Setup**
+- Clone repo → Open in VS Code → Click "Install" → Start coding
+- No need to configure formatters, linters, or settings manually
+- Works identically for all team members
+
+**📏 Consistent Code Style**
+- Everyone uses the same formatters with identical settings
+- Auto-format on save prevents style debates in PRs
+- CI/CD enforces formatting standards automatically
+
+**🔍 Better Code Quality**
+- Real-time linting feedback in Problems panel (`Ctrl+Shift+M`)
+- Type checking with Pylance inlay hints showing types inline
+- Automatic import organization keeps code clean
+
+**⚡ Faster Onboarding**
+- New contributors get proper tooling immediately
+- Documentation explains what's configured and why
+- Troubleshooting guide for common issues
+
+**🎯 CI/CD Integration**
+- Automated checks on every PR
+- Only Black formatting is blocking (easy to fix with `Ctrl+S`)
+- Other linting issues are informational
+
+---
+
+## Quick Start
+
+**For VS Code users** (Recommended):
+
+1. Clone the repository
+2. Open the project in VS Code
+3. When prompted, **click "Install"** to install recommended extensions
+4. Extensions and settings are automatically configured!
+5. Start coding - your code will auto-format on save 🎉
 
 ## Prerequisites
 
 ### Required Software
 1. **Visual Studio Code** (latest version)
-2. **Python 3.10+** (Python 3.13+ recommended)
+2. **Python 3.8+** (Python 3.13+ recommended)
 3. **clang-format** (version 10+)
 4. **Git** (for version control)
 
 ### Check Installations
 ```powershell
 # Check Python version
-python3 --version
+python --version
 
 # Check clang-format
 clang-format --version
 
 # Check pip
-python3 -m pip --version
+python -m pip --version
 ```
 
-## VS Code Extensions
+## VS Code Setup
 
-### Required Extensions
+### Automatic Extension Installation
 
-Install the following extensions in VS Code (`Ctrl+Shift+X`):
+This repository includes `.vscode/extensions.json` which automatically recommends required extensions when you open the project.
+
+**What happens when you open the repo:**
+1. VS Code detects `.vscode/extensions.json`
+2. A notification appears: **"This workspace has extension recommendations. Would you like to install them?"**
+3. Click **"Install All"** or **"Show Recommendations"**
+4. All necessary extensions will be installed automatically
+
+### Recommended Extensions
+
+The following extensions will be automatically recommended:
 
 #### Python Extensions (Microsoft Official)
-1. **Python** (`ms-python.python`)
-   - Core Python language support
-   - IntelliSense, debugging, linting
-
-2. **Black Formatter** (`ms-python.black-formatter`)
-   - Python code formatter (Microsoft's recommended)
-   - Enforces consistent code style
-
-3. **autopep8** (`ms-python.autopep8`)
-   - Alternative Python formatter (backup)
-
-4. **Pylint** (`ms-python.pylint`)
-   - Python linter for code quality
-
-5. **Flake8** (`ms-python.flake8`)
-   - Python style guide enforcement
+- **Python** (`ms-python.python`) - Core Python language support
+- **Pylance** (`ms-python.vscode-pylance`) - Fast Python language server
+- **Black Formatter** (`ms-python.black-formatter`) - Python code formatter
+- **autopep8** (`ms-python.autopep8`) - Alternative Python formatter
+- **Pylint** (`ms-python.pylint`) - Python linter
+- **Flake8** (`ms-python.flake8`) - Python style guide enforcement
 
 #### C++ Extensions
-1. **C/C++** (`ms-vscode.cpptools`)
-   - Microsoft's official C++ extension
-   - IntelliSense, debugging, formatting with clang-format
+- **C/C++** (`ms-vscode.cpptools`) - Microsoft's official C++ tools
+- **C/C++ Extension Pack** (`ms-vscode.cpptools-extension-pack`) - C++ tools bundle
+- **Clang-Format** (`xaver.clang-format`) - clang-format integration
+- **cpplint** (`mine.cpplint`) - Google C++ style guide checker
 
-2. **C/C++ Extension Pack** (`ms-vscode.cpptools-extension-pack`)
-   - Bundle of useful C++ tools
+#### Git Tools (Optional but Recommended)
+- **GitHub Pull Requests** (`github.vscode-pull-request-github`) - GitHub PR integration
+- **GitLens** (`eamodio.gitlens`) - Advanced Git features
 
-3. **Clang-Format** (`xaver.clang-format`)
-   - Advanced clang-format integration
+### Manual Extension Installation
 
-4. **C/C++ Linter (cpplint)** (`mine.cpplint`)
-   - Google C++ style guide checker
+If you prefer to install extensions manually:
 
-### Install All Extensions at Once
 ```powershell
-# Run in VS Code terminal or PowerShell
+# Install all extensions at once
 code --install-extension ms-python.python
+code --install-extension ms-python.vscode-pylance
 code --install-extension ms-python.black-formatter
 code --install-extension ms-python.autopep8
 code --install-extension ms-python.pylint
@@ -80,151 +249,91 @@ code --install-extension ms-vscode.cpptools
 code --install-extension ms-vscode.cpptools-extension-pack
 code --install-extension xaver.clang-format
 code --install-extension mine.cpplint
+code --install-extension github.vscode-pull-request-github
+code --install-extension eamodio.gitlens
+```
+
+### Workspace Settings
+
+This repository includes `.vscode/settings.json` with pre-configured settings for:
+- ✅ Auto-format on save
+- ✅ Correct formatter selection (Black for Python, clang-format for C++)
+- ✅ Linter configurations (line length, ignore rules)
+- ✅ Type checking with Pylance
+- ✅ Import organization
+
+**Key settings configured:**
+
+```json
+{
+  "editor.formatOnSave": true,
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter"
+  },
+  "[cpp]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  "black-formatter.args": ["--line-length=100"],
+  "flake8.args": ["--max-line-length=100"],
+  "cpplint.lineLength": 100
+}
 ```
 
 ## Python Package Dependencies
 
-### Install Required Python Packages
+### Install Required Packages
 ```powershell
 # Navigate to project root
 cd mssql-python
 
-# Install cpplint for C++ linting
-python3 -m pip install cpplint
+# Install development dependencies
+python -m pip install -r requirements.txt
 
-# Install Python development tools (if not already installed)
-python3 -m pip install black flake8 pylint autopep8
+# This includes:
+# - black (code formatter)
+# - flake8 (style checker)
+# - pylint (linter)
+# - autopep8 (formatter)
+# - cpplint (C++ linter)
+# - mypy (type checker)
 ```
 
 ## Automatic Formatting
 
 ### How It Works
 
+Once you have the extensions installed and workspace settings loaded:
+
 **✅ Python Files** (`.py`)
 - **Formatter**: Black (line length: 100)
-- **On Save**: Automatically formats code
+- **Trigger**: Automatic on save (`Ctrl+S`)
 - **Import Organization**: Automatically sorts imports
+- **Manual Format**: `Shift+Alt+F`
 
 **✅ C++ Files** (`.cpp`, `.c`, `.h`, `.hpp`)
 - **Formatter**: clang-format (uses `.clang-format` config)
-- **On Save**: Automatically formats code
-- **Style Guide**: Microsoft/LLVM style with modifications
-- **Comment Spacing**: Ensures minimum 2 spaces before inline comments (cpplint compliant)
-
-### Configuration Files
-
-The project includes pre-configured settings:
-
-1. **`.vscode/settings.json`** - VS Code workspace settings (see [detailed changes below](#vscode-settingsjson-changes))
-2. **`.clang-format`** - C++ formatting rules
-3. **`pyproject.toml`** - Python tool configuration
-4. **`.flake8`** - Python style guide settings
-
-#### `.vscode/settings.json` Changes
-
-The following settings were configured in the workspace settings file:
-
-**Global Formatting Settings:**
-```json
-{
-  "editor.formatOnSave": true,
-  "editor.formatOnType": false,
-  "files.trimTrailingWhitespace": true
-}
-```
-
-**Python-Specific Settings:**
-```json
-{
-  "[python]": {
-    "editor.defaultFormatter": "ms-python.black-formatter",
-    "editor.formatOnSave": true,
-    "editor.codeActionsOnSave": {
-      "source.organizeImports": "explicit"
-    }
-  },
-  "black-formatter.args": ["--line-length=100"],
-  "autopep8.args": ["--max-line-length=100"],
-  "flake8.args": ["--max-line-length=100", "--extend-ignore=E203,W503"],
-  "pylint.args": [
-    "--max-line-length=100",
-    "--disable=fixme,no-member,too-many-arguments,too-many-positional-arguments,invalid-name,useless-parent-delegation"
-  ]
-}
-```
-
-**Python Type Checking (Pylance):**
-```json
-{
-  "python.analysis.typeCheckingMode": "basic",
-  "python.analysis.autoImportCompletions": true,
-  "python.analysis.inlayHints.functionReturnTypes": true,
-  "python.analysis.inlayHints.variableTypes": true,
-  "python.analysis.inlayHints.pytestParameters": true,
-  "python.analysis.diagnosticSeverityOverrides": {
-    "reportMissingTypeStubs": "none",
-    "reportUnknownMemberType": "none",
-    "reportUnknownArgumentType": "none"
-  }
-}
-```
-
-**C++ Formatting Settings:**
-```json
-{
-  "[cpp]": {
-    "editor.defaultFormatter": "xaver.clang-format",
-    "editor.formatOnSave": true
-  },
-  "[c]": {
-    "editor.defaultFormatter": "ms-vscode.cpptools",
-    "editor.formatOnSave": true
-  },
-  "[h]": {
-    "editor.defaultFormatter": "ms-vscode.cpptools",
-    "editor.formatOnSave": true
-  },
-  "[hpp]": {
-    "editor.defaultFormatter": "ms-vscode.cpptools",
-    "editor.formatOnSave": true
-  },
-  "C_Cpp.clang_format_path": "clang-format",
-  "C_Cpp.clang_format_style": "file",
-  "C_Cpp.clang_format_fallbackStyle": "LLVM"
-}
-```
-
-**cpplint Settings:**
-```json
-{
-  "cpplint.cpplintPath": "python3 -m cpplint",
-  "cpplint.lintMode": "workspace",
-  "cpplint.filters": [
-    "-legal/copyright",
-    "-build/include_subdir",
-    "-build/c++11"
-  ],
-  "cpplint.lineLength": 100
-}
-```
-
-**Key Changes Made:**
-1. ✅ Enabled `formatOnSave` globally and per-language
-2. ✅ Set Black as default Python formatter with 100-char line length
-3. ✅ Configured all Python linters (Pylint, Flake8, autopep8) to use 100-char lines
-4. ✅ Enabled Pylance type checking with "basic" mode and inlay hints
-5. ✅ Configured clang-format for C++ files with explicit formatter per file type
-6. ✅ Set cpplint to use `python3 -m cpplint` command with custom filters
-7. ✅ Disabled specific Python diagnostic warnings to reduce noise
-8. ✅ Enabled automatic import organization on save for Python files
+- **Trigger**: Automatic on save (`Ctrl+S`)
+- **Style Guide**: Microsoft/LLVM style (100-char lines)
+- **Comment Spacing**: Minimum 2 spaces before inline comments
+- **Manual Format**: `Shift+Alt+F`
 
 ### What Gets Formatted
 
-| File Type | Extensions | Formatter | On Save |
-|-----------|-----------|-----------|---------|
-| Python | `.py` | Black | ✅ Yes |
-| C++ Source | `.cpp`, `.c` | clang-format | ✅ Yes |
-| C++ Headers | `.h`, `.hpp` | clang-format | ✅ Yes |
+| File Type | Extensions | Formatter | Line Length | On Save |
+|-----------|-----------|-----------|-------------|---------|
+| Python | `.py` | Black | 100 chars | ✅ Yes |
+| C++ Source | `.cpp`, `.c` | clang-format | 100 chars | ✅ Yes |
+| C++ Headers | `.h`, `.hpp` | clang-format | 100 chars | ✅ Yes |
+
+### Configuration Files
+
+The project includes the following configuration files:
+
+1. **`.vscode/settings.json`** - VS Code workspace settings (auto-format, linters)
+2. **`.vscode/extensions.json`** - Extension recommendations
+3. **`.clang-format`** - C++ formatting rules (LLVM-based, 100-char limit)
+4. **`pyproject.toml`** - Python tool configuration (Black, pylint)
+5. **`.flake8`** - Python style guide settings
 
 ## Linting Configuration
 
@@ -233,22 +342,25 @@ The following settings were configured in the workspace settings file:
 **Enabled Linters:**
 - **Pylint**: Code quality and error detection
 - **Flake8**: Style guide enforcement (PEP 8)
+- **mypy**: Static type checking (optional)
 
 **Configuration:**
 - Line length: 100 characters (not 79)
-- Ignores: E203, W503 (conflicts with Black)
+- Ignores: `E203`, `W503` (conflicts with Black)
 - Custom rules in `pyproject.toml` and `.flake8`
 
-**Disabled Warnings:**
+**Ignored Warnings:**
 ```python
-# Disabled in pylint
-- fixme
-- no-member
-- too-many-arguments
-- too-many-positional-arguments
-- invalid-name
-- useless-parent-delegation
+# Common warnings that are ignored:
+- E501 (line too long) - Black handles this
+- E722 (bare except) - Sometimes necessary
+- F401 (unused imports) - May be intentional
+- E711/E712 (comparison to None/True/False)
 ```
+
+**View Linting Errors:**
+1. Open the **Problems** panel: `Ctrl+Shift+M`
+2. See real-time linting feedback as you type
 
 ### C++ Linting
 
@@ -259,23 +371,70 @@ The following settings were configured in the workspace settings file:
 - Line length: 100 characters
 - Filtered warnings:
   - `-legal/copyright` (no copyright headers required)
-  - `-build/include_subdir` (allow flexible includes)
+  - `-build/include_subdir` (flexible includes)
   - `-build/c++11` (modern C++ features allowed)
 
-**Run manually:**
+**Run Manually:**
 ```powershell
 # Check a specific file
-python3 -m cpplint --filter=-legal/copyright,-build/include_subdir,-build/c++11 --linelength=100 mssql_python\pybind\ddbc_bindings.cpp
+python -m cpplint --filter=-legal/copyright,-build/include_subdir,-build/c++11 --linelength=100 mssql_python\pybind\ddbc_bindings.cpp
 
 # Check all C++ files
-python3 -m cpplint --filter=-legal/copyright,-build/include_subdir,-build/c++11 --linelength=100 --recursive mssql_python\pybind
+python -m cpplint --filter=-legal/copyright,-build/include_subdir,-build/c++11 --linelength=100 --recursive mssql_python\pybind
 ```
+
+## CI/CD Integration
+
+### GitHub Actions Workflow
+
+This repository includes `.github/workflows/lint-check.yml` that automatically checks all PRs for linting issues.
+
+**What Gets Checked on Every PR:**
+
+✅ **Required Checks (Must Pass):**
+- Black formatting for Python files
+
+ℹ️ **Informational Checks (Won't Block PR):**
+- Flake8 (Python style)
+- Pylint (Python code quality)
+- clang-format (C++ formatting)
+- cpplint (C++ style)
+
+**How It Works:**
+1. PR is created or updated
+2. GitHub Actions runs linting checks
+3. Black formatting errors will **block** the PR
+4. Other linting issues are **warnings only**
+5. Review results in the "Checks" tab of your PR
+
+### Before Committing Code
+
+**Run these commands to ensure your PR will pass:**
+
+```powershell
+# Format Python files
+black --line-length=100 mssql_python/ tests/
+
+# Format C++ files
+Get-ChildItem -Path mssql_python\pybind -Recurse -Include *.cpp,*.h,*.hpp | ForEach-Object { clang-format -i $_.FullName }
+
+# Check Python linting
+flake8 mssql_python/ tests/ --max-line-length=100
+
+# Check C++ linting  
+python -m cpplint --filter=-legal/copyright,-build/include_subdir,-build/c++11 --linelength=100 --recursive mssql_python\pybind
+```
+
+**Or Simply:**
+- Save all files in VS Code (`Ctrl+S`) - auto-formatting will fix most issues! ✨
+- Check the Problems panel (`Ctrl+Shift+M`) for remaining issues
+- Fix any remaining errors manually
 
 ## Type Checking (Python)
 
 ### Pylance Configuration
 
-The project uses **Pylance** with type checking enabled:
+The workspace uses **Pylance** with type checking enabled:
 
 - **Type Checking Mode**: `basic`
 - **Inlay Hints**: Enabled for function returns, variables, and parameters
@@ -284,62 +443,76 @@ The project uses **Pylance** with type checking enabled:
 **View Type Information:**
 - Hover over any variable/function to see type hints
 - Press `Ctrl+Space` for IntelliSense with type information
+- Inlay hints show return types and parameter types inline
 
 ## Verification
 
 ### Test Python Formatting
 
 1. Open any Python file (e.g., `mssql_python/connection.py`)
-2. Make a small change (add extra spaces)
+2. Add some messy formatting (extra spaces, wrong indentation)
 3. Press `Ctrl+S` to save
 4. ✅ File should auto-format with proper spacing
 
-**Manual format:** Press `Shift+Alt+F`
+**Example:**
+```python
+# Before save (messy)
+def    my_function(  x,y,z  ):
+    return   x+y+z
+
+# After save (formatted)
+def my_function(x, y, z):
+    return x + y + z
+```
 
 ### Test C++ Formatting
 
 1. Open any C++ file (e.g., `mssql_python/pybind/ddbc_bindings.cpp`)
-2. Make a small change (add extra spaces or misalign code)
+2. Add some messy formatting
 3. Press `Ctrl+S` to save
 4. ✅ File should auto-format with proper indentation and spacing
 
-**Manual format:** Press `Shift+Alt+F`
-
-### Check Comment Spacing (C++)
-
-Before formatting:
+**Example:**
 ```cpp
-int value = 42; // This comment has only 1 space
+// Before save
+int value = 42;// Comment too close
+
+// After save
+int value = 42;  // Comment with 2 spaces
 ```
 
-After formatting (auto-fixed on save):
-```cpp
-int value = 42;  // This comment has 2 spaces (cpplint compliant)
-```
+### Keyboard Shortcuts
 
-### View Linting Errors
-
-1. Open the **Problems** panel: `Ctrl+Shift+M`
-2. You'll see linting errors/warnings from:
-   - Pylint (Python)
-   - Flake8 (Python)
-   - cpplint (C++)
+| Action | Shortcut |
+|--------|----------|
+| Format Document | `Shift+Alt+F` |
+| Format Selection | `Ctrl+K Ctrl+F` |
+| Save (triggers format) | `Ctrl+S` |
+| Problems Panel | `Ctrl+Shift+M` |
+| Command Palette | `Ctrl+Shift+P` |
+| Extensions Panel | `Ctrl+Shift+X` |
 
 ## Troubleshooting
+
+### Extensions Not Showing Up
+
+**Issue:** No prompt to install recommended extensions
+
+**Solution:**
+1. Open Extensions panel: `Ctrl+Shift+X`
+2. Click the **"Show Recommended Extensions"** button (filter icon with star)
+3. You'll see workspace recommendations at the top
+4. Click "Install Workspace Recommended Extensions"
 
 ### Python Formatting Not Working
 
 **Issue:** Black formatter doesn't run on save
 
 **Solution:**
-1. Reload VS Code: `Ctrl+Shift+P` → "Developer: Reload Window"
-2. Check if Black is installed: `python3 -m black --version`
-3. Verify settings: Open `.vscode/settings.json` and check:
-   ```json
-   "[python]": {
-     "editor.defaultFormatter": "ms-python.black-formatter"
-   }
-   ```
+1. Check Black is installed: `python -m black --version`
+2. Verify extension is installed: Check Extensions panel for "Black Formatter"
+3. Check Output panel: `View` → `Output` → Select "Black Formatter"
+4. Reload VS Code: `Ctrl+Shift+P` → "Developer: Reload Window"
 
 ### C++ Formatting Not Working
 
@@ -352,231 +525,104 @@ int value = 42;  // This comment has 2 spaces (cpplint compliant)
    clang-format --version
    ```
 
-2. **Disable conflicting formatters:**
+2. **Verify extension is active:**
    - Open Extensions (`Ctrl+Shift+X`)
    - Search for "Clang-Format"
-   - If you see multiple formatters, disable the third-party ones
-   - Keep only `ms-vscode.cpptools` enabled
+   - Ensure `xaver.clang-format` is enabled
 
-3. **Reload VS Code:** `Ctrl+Shift+P` → "Developer: Reload Window"
+3. **Check formatter setting:**
+   - Open Command Palette (`Ctrl+Shift+P`)
+   - Run "Preferences: Open Workspace Settings (JSON)"
+   - Verify: `"[cpp]": { "editor.defaultFormatter": "xaver.clang-format" }`
 
-4. **Test manual formatting:** `Shift+Alt+F` in a C++ file
-
-### cpplint Not Found
-
-**Issue:** cpplint command not recognized
-
-**Solution:**
-```powershell
-# Install cpplint
-python3 -m pip install cpplint
-
-# Verify installation
-python3 -m cpplint --version
-```
+4. **Reload VS Code:** `Ctrl+Shift+P` → "Developer: Reload Window"
 
 ### Settings Not Applied
 
 **Issue:** Changes to `.vscode/settings.json` not taking effect
 
 **Solutions:**
-1. Close and reopen VS Code
-2. Check for syntax errors in `settings.json` (no trailing commas)
+1. Close and reopen VS Code completely
+2. Check for syntax errors in `settings.json` (use JSON validator)
 3. Check VS Code Output: `View` → `Output` → Select "Extension Host"
+4. Try: `Ctrl+Shift+P` → "Developer: Reload Window"
 
-### Line Length Conflicts
+### Linting Errors Not Showing
 
-**Issue:** Different tools report different line length limits
+**Issue:** No linting errors in Problems panel
 
-**Our Standards:**
-- **Python**: 100 characters (Black, Flake8, Pylint)
-- **C++**: 100 characters (clang-format, cpplint)
+**Solutions:**
+1. Open Problems panel: `Ctrl+Shift+M`
+2. Check linters are installed:
+   ```powershell
+   python -m flake8 --version
+   python -m pylint --version
+   python -m cpplint --version
+   ```
+3. Check Output panel for each linter: `View` → `Output` → Select linter
+4. Verify extensions are installed and enabled
 
-All tools are configured for 100-character lines to maintain consistency.
+### Workspace Settings vs User Settings
+
+**Understanding the hierarchy:**
+1. **User Settings** - Global settings for all projects
+2. **Workspace Settings** (`.vscode/settings.json`) - Override user settings for this project
+3. **Folder Settings** - Override workspace settings (if multi-root workspace)
+
+The `.vscode/settings.json` in this repo will override your personal preferences **only for this project**.
 
 ## Best Practices
 
-### Before Committing Code
+### Development Workflow
 
-1. **Save all files** - This triggers auto-formatting
-2. **Check Problems panel** (`Ctrl+Shift+M`) - Fix any linting errors
-3. **Run tests** - Ensure formatting didn't break anything
-4. **Review changes** - Use `git diff` to see formatting changes
+1. **Before Starting Work:**
+   - Pull latest changes from `main`
+   - Ensure all extensions are installed
+   - Verify auto-format works (test with `Ctrl+S`)
 
-### Manual Formatting
+2. **While Coding:**
+   - Save frequently (`Ctrl+S`) - formatting happens automatically
+   - Check Problems panel (`Ctrl+Shift+M`) for linting errors
+   - Fix linting issues as you go
 
-If auto-format doesn't work:
+3. **Before Committing:**
+   - Save all files (formats everything)
+   - Review Problems panel for any remaining issues
+   - Run tests if applicable
+   - Review `git diff` to see formatting changes
 
-**Format current file:**
-```
-Shift+Alt+F
-```
+4. **Before Creating PR:**
+   - Ensure all files are saved and formatted
+   - Check CI/CD workflow status
+   - Fix any failing checks before requesting review
 
-**Format selection:**
-```
-Ctrl+K Ctrl+F
-```
+### Code Review Tips
 
-**Format on type** (disabled by default):
-```json
-"editor.formatOnType": true
-```
+- Formatting changes will appear in diffs - this is expected
+- Focus reviews on logic, not formatting (automation handles that)
+- If CI fails on Black formatting, simply save files and push again
 
-### Keyboard Shortcuts
+## Additional Resources
 
-| Action | Shortcut |
-|--------|----------|
-| Format Document | `Shift+Alt+F` |
-| Format Selection | `Ctrl+K Ctrl+F` |
-| Save | `Ctrl+S` (triggers auto-format) |
-| Problems Panel | `Ctrl+Shift+M` |
-| Command Palette | `Ctrl+Shift+P` |
-
-## Additional Configuration
-
-### Customize Line Length
-
-To change line length (not recommended):
-
-**Python** - Edit `pyproject.toml`:
-```toml
-[tool.black]
-line-length = 100  # Change this value
-```
-
-**C++** - Edit `.clang-format`:
-```yaml
-ColumnLimit: 100  # Change this value
-```
-
-### Disable Auto-Format (Not Recommended)
-
-If you need to disable auto-formatting temporarily:
-
-1. Open Command Palette: `Ctrl+Shift+P`
-2. Run: "Preferences: Open Settings (JSON)"
-3. Add:
-   ```json
-   "editor.formatOnSave": false
-   ```
-
-## Getting Help
-
-### Resources
-- **VS Code Docs**: https://code.visualstudio.com/docs
+### Documentation Links
+- **VS Code**: https://code.visualstudio.com/docs
 - **Black Formatter**: https://black.readthedocs.io/
 - **clang-format**: https://clang.llvm.org/docs/ClangFormat.html
 - **cpplint**: https://github.com/cpplint/cpplint
 - **PEP 8**: https://pep8.org/
+- **Pylint**: https://pylint.org/
 
 ### Project-Specific Questions
 - Check existing issues in the project repository
 - Ask team lead or senior developers
 - Review code review feedback for formatting standards
 
-## CI/CD Linting Workflow
-
-### Automated PR Checks
-
-The project includes a GitHub Actions workflow (`.github/workflows/lint-check.yml`) that automatically checks all PRs for linting issues.
-
-**What Gets Checked:**
-
-✅ **Python Linting (on every PR):**
-- **Black formatting** - Ensures code follows Black style (100-char lines)
-- **Flake8** - Checks PEP 8 compliance and style issues
-- **Pylint** - Analyzes code quality and potential bugs
-- **mypy (optional)** - Verifies type hints are correct
-
-✅ **C++ Linting (on every PR):**
-- **clang-format** - Verifies code formatting matches `.clang-format` rules
-- **cpplint** - Checks Google C++ Style Guide compliance (with custom filters)
-
-### How It Works
-
-1. **On PR Creation/Update:**
-   - Workflow runs automatically on all PRs to `main` or `develop` branches
-   - Only runs if Python or C++ files are changed
-
-2. **Linting Checks:**
-   - Python files are checked with Black, Flake8, and Pylint
-   - C++ files are checked with clang-format and cpplint
-   - Errors are highlighted directly in the PR
-
-3. **PR Status:**
-   - ✅ **Green check** - All linting passed, PR can be merged
-   - ❌ **Red X** - Linting issues found, must be fixed before merge
-   - ⚠️ **Yellow warning** - Minor issues, review recommended
-
-4. **View Results:**
-   - Click "Details" next to the check in the PR
-   - Review specific errors in the "Files changed" tab
-   - Check the Actions tab for full logs
-
-### Fixing Linting Issues
-
-**Before Pushing to PR:**
-
-```powershell
-# Format Python files
-black --line-length=100 mssql_python/ tests/
-
-# Check Python linting
-flake8 mssql_python/ tests/ --max-line-length=100 --extend-ignore=E203,W503
-
-# Format C++ files
-clang-format -i mssql_python/pybind/*.cpp mssql_python/pybind/*.h
-
-# Check C++ linting
-python3 -m cpplint --filter=-legal/copyright,-build/include_subdir,-build/c++11 --linelength=100 --recursive mssql_python/pybind
-```
-
-**Or Simply:**
-- Save all files in VS Code (`Ctrl+S`) - auto-formatting will fix most issues!
-- Check the Problems panel (`Ctrl+Shift+M`) for remaining issues
-- Fix any remaining linting errors manually
-
-### Workflow Triggers
-
-The linting workflow runs on:
-- **Pull Requests** to `main` or `develop` branches
-- **Direct pushes** to `main` or `develop` (if allowed)
-- Changes to Python files (`**.py`)
-- Changes to C++ files (`**.cpp`, `**.c`, `**.h`, `**.hpp`)
-- Changes to config files (`.flake8`, `pyproject.toml`, `.clang-format`)
-
-### Bypassing Checks (Not Recommended)
-
-In rare cases, you may need to bypass linting:
-
-1. **Add inline comments:**
-   ```python
-   # pylint: disable=line-too-long
-   very_long_line = "This is an exceptionally long line that cannot be broken..."
-   ```
-
-   ```cpp
-   // NOLINTNEXTLINE(whitespace/line_length)
-   std::string long_string = "This is a very long C++ string...";
-   ```
-
-2. **Mark as draft PR:**
-   - Draft PRs don't require passing checks
-   - Convert to "Ready for review" when linting is fixed
-
-### Monitoring Linting Health
-
-**View Workflow Status:**
-1. Go to repository → Actions tab
-2. Select "Linting Check" workflow
-3. View recent runs and success rate
-
-**Best Practice:**
-- Keep linting errors low (< 50 for C++, 0 for Python)
-- Fix issues immediately when raised
-- Don't accumulate technical debt
-
 ## Summary
+
+✅ **Automated Setup:**
+- VS Code automatically prompts to install recommended extensions
+- Workspace settings are pre-configured
+- Just open the project and click "Install" - you're ready to code!
 
 ✅ **Auto-formatting is configured for:**
 - Python files (`.py`) - Black formatter, 100 char lines
@@ -586,12 +632,12 @@ In rare cases, you may need to bypass linting:
 - Python - Pylint + Flake8
 - C++ - cpplint (Google Style Guide)
 
-✅ **Type checking is enabled:**
-- Python - Pylance with basic mode
-
 ✅ **CI/CD checks:**
 - Automated linting on every PR
-- Blocks merge if critical issues found
-- Summary report in PR status
+- Only Black formatting is blocking
+- Other checks are informational
 
-**Just save your files (`Ctrl+S`) and formatting happens automatically!** 🎉
+✅ **Type checking is enabled:**
+- Python - Pylance with basic mode and inlay hints
+
+**Just save your files (`Ctrl+S`) and everything formats automatically!** 🎉
