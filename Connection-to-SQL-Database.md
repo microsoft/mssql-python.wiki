@@ -15,7 +15,7 @@ conn_str = Server=<your_server_name>;Database=<your_database_name>;UID=<your_use
 
 ```python
 # Using EntraID authentication
-conn_str = Server=<your_server_name>;Database=<your_database_name>;Uid=your_user_id@your_domain.com;Encrypt=yes;TrustServerCertificate=yes;Connection Timeout=30;Authentication=ActiveDirectoryInteractive;Application Name=<your_application_name_optional>;
+conn_str = Server=<your_server_name>;Database=<your_database_name>;Uid=your_user_id@your_domain.com;Encrypt=yes;TrustServerCertificate=yes;Authentication=ActiveDirectoryInteractive;Application Name=<your_application_name_optional>;
 ```
 
 In this release, it is recommended to use only the specified attributes as other attributes have not been fully tested:
@@ -37,8 +37,6 @@ In this release, it is recommended to use only the specified attributes as other
 * **Authentication**: Sets the authentication mode to use when connecting to SQL Server (`SqlPassword`, `ActiveDirectoryPassword`, `ActiveDirectoryIntegrated`, `ActiveDirectoryInteractive`, `ActiveDirectoryMsi`, `ActiveDirectoryServicePrincipal`). The `mssql-python` driver uses the same connection string attributes as the ODBC driver. See [Using Microsoft Entra ID with the ODBC Driver](https://learn.microsoft.com/en-us/sql/connect/odbc/using-azure-active-directory?view=sql-server-ver17#new-andor-modified-dsn-and-connection-string-keywords) for more details on authentication.
 
 * **Application Name**: The name of the application calling SQLDriverConnect.
-
-* **Connection Timeout**: Specifies the duration (in seconds) to wait for a connection to the server before terminating the attempt and generating an error.
 
 
 Entra ID authentication is now fully supported on Windows, macOS, and Linux. Platform-specific requirements are outlined in the table below:

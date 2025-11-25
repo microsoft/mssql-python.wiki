@@ -398,7 +398,7 @@ Notes
 * Values must be non-negative integers:
 * Raises `ValueError` if negative.
 * Raises `TypeError `if non-integer.
-* For connection timeouts, use the timeout argument in `mssql_python.connect()`.
+* This timeout parameter controls query execution timeout only, not connection establishment timeout.
 
 ## Context Manager
 Connection objects now support the Python context manager syntax (with statement). 
