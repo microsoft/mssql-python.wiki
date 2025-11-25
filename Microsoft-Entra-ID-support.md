@@ -159,8 +159,8 @@ Encrypt=yes;
 conn = mssql_python.connect(connection_string)
 ```
 > #### ⚠️ NOTE
-> The timeout for Active Directory Device Code Flow defaults to the connection's `Connect Timeout` setting.  
-> **Make sure** to specify a `Connect Timeout` that provides enough time to go through the authentication process.
+> The authentication process for Active Directory Device Code Flow may take some time to complete.  
+> Ensure your network and firewall settings allow the authentication flow to complete successfully.
 
 ### 6. Using Managed Identity Authentication
 

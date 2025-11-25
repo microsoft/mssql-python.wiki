@@ -369,7 +369,7 @@ Notes
 This property is not part of the Python DB API.
 Specifies the timeout (in seconds) for SQL query execution.
 The default is 0, which disables query timeouts.
-Unlike connection timeouts (set during connect()), this applies only to SQL queries run on cursors created from this connection.
+This timeout applies only to SQL queries run on cursors created from this connection.
 If a query exceeds the timeout, the driver will raise an `OperationalError` (usually with SQLSTATE `HYT00 `or `HYT01`).
 
 Example – setting timeout:
