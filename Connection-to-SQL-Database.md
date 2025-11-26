@@ -21,7 +21,7 @@ conn_str = Server=<your_server_name>;Database=<your_database_name>;Uid=your_user
 
 | Parameter | Category | Description |
 |-----------|----------|-------------|
-| `Server`, `Address`, `Addr` | Server Identification | Specifies the SQL Server instance to connect to. Can be a hostname, IP address, or hostname with port (e.g., `localhost`, `192.168.1.1`, `server.example.com,1433`) |
+| `Server`, `Address`, `Addr` | Server Identification | Follows the data source format. Can be a hostname, IP address, or hostname with port, named pipe etc (e.g., `localhost`, `192.168.1.1`, `server.example.com,1433`) |
 | `UID` | Authentication | User ID for SQL Server authentication |
 | `PWD` | Authentication | Password for SQL Server authentication |
 | `Authentication` | Authentication | Sets the authentication mode to use when connecting to SQL Server (`SqlPassword`, `ActiveDirectoryPassword`, `ActiveDirectoryIntegrated`, `ActiveDirectoryInteractive`, `ActiveDirectoryMsi`, `ActiveDirectoryServicePrincipal`). The `mssql-python` driver uses the same connection string attributes as the ODBC driver. See [Using Microsoft Entra ID with the ODBC Driver](https://learn.microsoft.com/en-us/sql/connect/odbc/using-azure-active-directory?view=sql-server-ver17#new-andor-modified-dsn-and-connection-string-keywords) for more details on authentication.  |
