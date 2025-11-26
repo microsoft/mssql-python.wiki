@@ -17,24 +17,29 @@ conn_str = Server=<your_server_name>;Database=<your_database_name>;UID=<your_use
 # Using EntraID authentication
 conn_str = Server=<your_server_name>;Database=<your_database_name>;Uid=your_user_id@your_domain.com;Encrypt=yes;TrustServerCertificate=yes;Authentication=ActiveDirectoryInteractive;
 ```
+## Supported connection string parameters
 
-In this release, it is recommended to use only the specified attributes as other attributes have not been fully tested:
-
-* **Server**: Specifies the name or network address of the SQL Server instance to connect to.
-
-* **Database**: Sets the name of the database to be used after the connection is established.
-
-* **UID**: The SQL Server login account (User ID).
-
-* **PWD**: The password for the SQL Server login account specified in the UID parameter.
-
-* **Trusted_Connection**: When set to "yes", instructs the driver to use Windows Authentication for login validation.
-
-* **Encrypt**: Determines whether data should be encrypted before sending it over the network. Possible values are "yes", "no", and "strict".
-
-* **TrustServerCertificate**: When used with Encrypt, enables encryption using a self-signed server certificate without validation.
-
-* **Authentication**: Sets the authentication mode to use when connecting to SQL Server (`SqlPassword`, `ActiveDirectoryPassword`, `ActiveDirectoryIntegrated`, `ActiveDirectoryInteractive`, `ActiveDirectoryMsi`, `ActiveDirectoryServicePrincipal`). The `mssql-python` driver uses the same connection string attributes as the ODBC driver. See [Using Microsoft Entra ID with the ODBC Driver](https://learn.microsoft.com/en-us/sql/connect/odbc/using-azure-active-directory?view=sql-server-ver17#new-andor-modified-dsn-and-connection-string-keywords) for more details on authentication.
+| Parameter | Category | Description |
+|-----------|----------|-------------|
+| `Server`, `Address`, `Addr` | Server Identification | Specifies the SQL Server instance to connect to. Can be a hostname, IP address, or hostname with port (e.g., `localhost`, `192.168.1.1`, `server.example.com,1433`) |
+| `UID` | Authentication | User ID for SQL Server authentication |
+| `PWD` | Authentication | Password for SQL Server authentication |
+| `Authentication` | Authentication | Sets the authentication mode to use when connecting to SQL Server (`SqlPassword`, `ActiveDirectoryPassword`, `ActiveDirectoryIntegrated`, `ActiveDirectoryInteractive`, `ActiveDirectoryMsi`, `ActiveDirectoryServicePrincipal`). The `mssql-python` driver uses the same connection string attributes as the ODBC driver. See [Using Microsoft Entra ID with the ODBC Driver](https://learn.microsoft.com/en-us/sql/connect/odbc/using-azure-active-directory?view=sql-server-ver17#new-andor-modified-dsn-and-connection-string-keywords) for more details on authentication.  |
+| `Trusted_Connection` | Authentication | When set to `yes`, uses Windows Authentication instead of SQL Server authentication |
+| `Database` | Database | Specifies the initial database to connect to |
+| `Encrypt` | Encryption & Security | Controls connection encryption. Values: `yes` (mandatory), `no` (optional), `strict` (TLS 1.3+ enforced) |
+| `TrustServerCertificate`, `Trust_Server_Certificate` | Encryption & Security | When set to `yes`, the driver trusts the server certificate without validation (useful for self-signed certificates) |
+| `HostnameInCertificate` | Encryption & Security | Specifies the hostname to validate against the server certificate |
+| `ServerCertificate` | Encryption & Security | Specifies the path to the server certificate file for validation |
+| `ServerSPN` | Encryption & Security | Specifies the Service Principal Name (SPN) of the server for Kerberos authentication |
+| `MultiSubnetFailover` | Connection Behavior | When set to `yes`, enables faster detection of and connection to the currently active server in AlwaysOn Availability Groups |
+| `ApplicationIntent` | Connection Behavior | Specifies the application workload type when connecting to an AlwaysOn Availability Group. Values: `ReadWrite` (default), `ReadOnly` |
+| `ConnectRetryCount` | Connection Behavior | Number of reconnection attempts for broken connections (default: 1, range: 0-255) |
+| `ConnectRetryInterval` | Connection Behavior | Time in seconds between reconnection attempts (default: 10, range: 1-60) |
+| `KeepAlive` | Keep-Alive | TCP keep-alive time in seconds (default: 30) |
+| `KeepAliveInterval` | Keep-Alive | TCP keep-alive interval in seconds between keep-alive packets (default: 1) |
+| `IpAddressPreference` | Connection Behavior | Specifies IP address preference when resolving hostnames. Values: `IPv4First`, `IPv6First`, `UsePlatformDefault` |
+| `Packet Size`, `PacketSize` | Performance | Network packet size in bytes (range: 512-32767, default: 4096) |
 
 
 Entra ID authentication is now fully supported on Windows, macOS, and Linux. Platform-specific requirements are outlined in the table below:
