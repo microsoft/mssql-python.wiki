@@ -88,21 +88,18 @@ Defaults:
 conn.setdecoding(sqltype, encoding=None, ctype=None)
 ```
 
-Sets the text decoding when reading `SQL_CHAR` or `SQL_WCHAR` data from the database.
+Sets the text decoding when reading `SQL_CHAR` data from the database.
 
 Parameters:
 * `sqltype`: One of
   * `mssql_python.SQL_CHAR`
-  * `mssql_python.SQL_WCHAR`
-  * `mssql_python.SQL_WMETADATA` (for column name metadata)
 * `encoding`: Python encoding to decode database text into Python str
 * `ctype`: C data type for `SQLGetData`.
 
 Example:
 ```python
-# Decode all CHAR/WCHAR data using UTF-8
+# Decode all CHAR data using UTF-8
 conn.setdecoding(mssql_python.SQL_CHAR, encoding='utf-8')
-conn.setdecoding(mssql_python.SQL_WCHAR, encoding='utf-8')
 ```
 
 Defaults:
