@@ -121,19 +121,47 @@ You can use fetchmany() in a loop to process large result sets in manageable chu
 
 ### Parameters
 
-mssql-python supports the use of parameters in SQL queries by using question marks `?` as placeholders as per DBAPI specifications. You can provide the values for these placeholders by passing them after the SQL statement:
+mssql-python supports two parameter styles for SQL queries, with automatic detection between them:
+
+#### Pyformat Style (Default)
+
+The `pyformat` style uses named placeholders with the syntax `%(name)s` and dictionary parameters. This style is more readable and self-documenting:
 
 ```python
-cursor.execute("""SELECT col1_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ? """,2024, 'y')
+# Using pyformat style with dictionary parameters
+cursor.execute(
+    "SELECT col_1, col_2 FROM T1 WHERE col_3 < %(year)s AND col_4 = %(status)s",
+    {"year": 2024, "status": "y"}
+)
 ```
 
-Using this method is safer than embedding the values directly into the SQL string because the parameters are sent to the database separately, which helps protect against SQL injection attacks. Additionally, it is more efficient when executing the same SQL statement multiple times with different parameters, as the SQL statement will be prepared only once. Additionally, only the most recent prepared statement is kept, therefore, if you execute different SQL statements alternatively, each one will need to be prepared again.
+#### Qmark Style
 
-The Python DB API specifies that parameters may be provided as sequence, in the example mentioned below, the parameters are passed as a list:
+The `qmark` style uses question marks `?` as positional placeholders with tuple or list parameters:
 
 ```python
-cursor.execute("""SELECT col1_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ? """,[2024, 'y'])
+# Using qmark style with positional parameters
+cursor.execute(
+    "SELECT col_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ?",
+    (2024, "y")
+)
+
+# Parameters can also be passed as a list
+cursor.execute(
+    "SELECT col_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ?",
+    [2024, "y"]
+)
+
+# Or as individual arguments
+cursor.execute(
+    "SELECT col_1, col_2 FROM T1 WHERE col_3 < ? AND col_4 = ?",
+    2024, "y"
+)
 ```
+
+> **Note:** The driver automatically detects which parameter style is being used based on the SQL query and parameter types. Both styles are fully supported and can be used interchangeably.
+
+Using parameterized queries is safer than embedding values directly into the SQL string because the parameters are sent to the database separately, which helps protect against SQL injection attacks. Additionally, it is more efficient when executing the same SQL statement multiple times with different parameters, as the SQL statement will be prepared only once. Note that only the most recent prepared statement is kept; therefore, if you execute different SQL statements alternately, each one will need to be prepared again.
 
 
 ## DML Operations
@@ -149,7 +177,19 @@ cursor.execute("INSERT INTO T1(ID, CITY) VALUES (1, 'SEATTLE')")
 
 conn.commit()
 ```
-_Parameterised Insert Statement:_
+
+_Parameterized Insert Statement (pyformat style):_
+
+```python
+cursor.execute(
+    "INSERT INTO PRODUCTS(ID, NAME) VALUES (%(id)s, %(name)s)",
+    {"id": 1, "name": "SEATTLE"}
+)
+
+conn.commit()
+```
+
+_Parameterized Insert Statement (qmark style):_
 
 ```python
 cursor.execute("INSERT INTO PRODUCTS(ID, NAME) VALUES (?, ?)", 1, 'SEATTLE')
@@ -162,7 +202,18 @@ conn.commit()
 
 To update and delete the records in the database, provide the SQL insert statement to the `execute()` method, along with any required parameters.
 
-_Update Statement:_
+_Update Statement (pyformat style):_
+
+```python
+cursor.execute(
+    "UPDATE T1 SET col_1 = %(new_value)s WHERE col_2 = %(condition)s",
+    {"new_value": "iPhone", "condition": "Apple"}
+)
+
+conn.commit()
+```
+
+_Update Statement (qmark style):_
 
 ```python
 cursor.execute("UPDATE T1 SET col_1 = ? WHERE col_2 = ?", 'iPhone', 'Apple')
@@ -170,7 +221,18 @@ cursor.execute("UPDATE T1 SET col_1 = ? WHERE col_2 = ?", 'iPhone', 'Apple')
 conn.commit()
 ```
 
-_DELETE Statement:_
+_DELETE Statement (pyformat style):_
+
+```python
+cursor.execute(
+    "DELETE FROM T1 WHERE col_1 <> %(value)s",
+    {"value": "Apple"}
+)
+
+conn.commit()
+```
+
+_DELETE Statement (qmark style):_
 
 ```python
 cursor.execute("DELETE FROM T1 WHERE col_1 <> ?", 'Apple')

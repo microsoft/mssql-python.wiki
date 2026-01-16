@@ -26,11 +26,18 @@ conn.close()
 
 ### Input Parameters
 
-To call a stored procedure that takes input parameters, you can pass the parameters as a tuple:
+To call a stored procedure that takes input parameters, you can use either parameter style:
 
+**Qmark style** - using tuple parameters:
 ```python
 params = (42, "Arthur")
 cursor.execute("{CALL usp_UpdateName (?,?)}", params)
+```
+
+**Pyformat style** - using dictionary parameters:
+```python
+params = {"id": 42, "name": "Arthur"}
+cursor.execute("{CALL usp_UpdateName (%(id)s, %(name)s)}", params)
 ```
 
 ### Output Parameters and Return Values
@@ -62,6 +69,7 @@ END
 
 You can call this stored procedure and retrieve the output parameter in Python as follows:
 
+**Qmark style:**
 ```python
 sql = """\
 SET NOCOUNT ON;
@@ -70,6 +78,25 @@ EXEC [dbo].[example_procedure] @input_param = ?, @output_param = @out OUTPUT;
 SELECT @out AS output_value;
 """
 params = ("Hello, World!", )
+cursor.execute(sql, params)
+rows = cursor.fetchall()
+while True:
+    print(rows)
+    if cursor.nextset():
+        rows = cursor.fetchall()
+    else:
+        break
+```
+
+**Pyformat style:**
+```python
+sql = """\
+SET NOCOUNT ON;
+DECLARE @out nvarchar(max);
+EXEC [dbo].[example_procedure] @input_param = %(input)s, @output_param = @out OUTPUT;
+SELECT @out AS output_value;
+"""
+params = {"input": "Hello, World!"}
 cursor.execute(sql, params)
 rows = cursor.fetchall()
 while True:

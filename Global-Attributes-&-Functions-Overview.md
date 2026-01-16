@@ -5,10 +5,42 @@ The mssql_python module provides a set of global attributes and functions that a
 | Attribute              | Value       | Description                                                                 |
 |------------------------|-------------|-----------------------------------------------------------------------------|
 | **apilevel**           | `"2.0"`     | The DB API level supported (per [PEP 249](https://peps.python.org/pep-0249/)). |
-| **paramstyle**         | `"qmark"`   | The parameter style used in SQL queries (e.g., `SELECT * FROM T WHERE id = ?`). |
+| **paramstyle**         | `"pyformat"`| The default parameter style used in SQL queries. Supports both `pyformat` (`%(name)s`) and `qmark` (`?`) styles with automatic detection. |
 | **threadsafety**       | `1`         | Indicates that threads may share the module but **not connections**. |
 | **lowercase**          | `False`     | If `True`, column names returned from queries are automatically converted to lowercase. |
 | **decimal_separator**  | `"."` (default) | The character used when parsing `NUMERIC`/`DECIMAL` values. Initialized at import from locale, defaults to `"."` if unavailable. |
+
+### Parameter Styles
+
+The `mssql_python` module supports two parameter styles for SQL queries:
+
+| Style | Placeholder | Example | Parameters |
+|-------|-------------|---------|------------|
+| **pyformat** (default) | `%(name)s` | `SELECT * FROM T WHERE id = %(id)s` | `{"id": 1}` |
+| **qmark** | `?` | `SELECT * FROM T WHERE id = ?` | `(1,)` or `[1]` |
+
+The driver automatically detects which style is being used and converts as needed. This means you can use either style without any configuration changes:
+
+```python
+import mssql_python
+
+conn = mssql_python.connect(conn_str)
+cursor = conn.cursor()
+
+# Using pyformat style (default) with dictionary parameters
+cursor.execute(
+    "SELECT * FROM users WHERE name = %(name)s AND age > %(age)s",
+    {"name": "Alice", "age": 25}
+)
+
+# Using qmark style with tuple/list parameters
+cursor.execute(
+    "SELECT * FROM users WHERE name = ? AND age > ?",
+    ("Alice", 25)
+)
+```
+
+> **Note:** Both styles work interchangeably. The driver handles the conversion internally, ensuring backward compatibility with existing `qmark`-style code while enabling the more readable `pyformat` style.
 
 ## Functions
 

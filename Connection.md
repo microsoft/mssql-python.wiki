@@ -137,7 +137,14 @@ import mssql_python
 
 conn = mssql_python.connect(connection_string)
 
-# One-off query with automatic cleanup
+# Using pyformat style with dictionary parameters
+row = conn.execute(
+    "SELECT name FROM users WHERE id = %(id)s",
+    {"id": 123}
+).fetchone()
+print("User name:", row[0])
+
+# Using qmark style with positional parameters
 row = conn.execute("SELECT name FROM users WHERE id = ?", 123).fetchone()
 print("User name:", row[0])
 
@@ -179,13 +186,13 @@ Returns:
  * results is a list of execution results (rowcount for non-SELECT, or fetched rows for queries returning data).
  * cursor is the cursor used (can be reused if needed).
 
-**Example – multiple statements:**
+**Example – multiple statements (qmark style):**
 ```python
 import mssql_python as mssql
 
 conn = mssql.connect("connection_string")
 
-# Execute multiple statements with parameters
+# Execute multiple statements with parameters using qmark style
 results, _ = conn.batch_execute(
     [
         "INSERT INTO users VALUES (?, ?)",
@@ -196,6 +203,31 @@ results, _ = conn.batch_execute(
         (1, "user1"),   # Parameters for INSERT
         None,           # No parameters for UPDATE
         None            # No parameters for SELECT
+    ]
+)
+
+print("Inserted rowcount:", results[0])  # e.g. 1
+print("Updated rowcount:", results[1])  # e.g. 1
+print("Users:", results[2])             # List of rows from SELECT
+```
+
+**Example – multiple statements (pyformat style):**
+```python
+import mssql_python as mssql
+
+conn = mssql.connect("connection_string")
+
+# Execute multiple statements with parameters using pyformat style
+results, _ = conn.batch_execute(
+    [
+        "INSERT INTO users VALUES (%(id)s, %(name)s)",
+        "UPDATE stats SET count = count + 1",
+        "SELECT * FROM users"
+    ],
+    [
+        {"id": 1, "name": "user1"},  # Parameters for INSERT
+        None,                         # No parameters for UPDATE
+        None                          # No parameters for SELECT
     ]
 )
 

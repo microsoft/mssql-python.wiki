@@ -136,9 +136,24 @@ Once closed, the cursor cannot be used again for additional SQL statements or fe
 ### execute(operation, *parameters, use_prepare, reset_cursor) 
 
 Prepares and executes a SQL statement (e.g., SELECT, INSERT, DELETE, UPDATE).
-operation is a string containing SQL; parameters is an optional tuple/list of parameter values.
+operation is a string containing SQL; parameters can be provided as a dictionary (for pyformat style) or tuple/list (for qmark style).
 If use_prepare is True, it optimizes repeated executions by preparing the statement once.
 If reset_cursor is True, it frees and reinitializes the statement handle before running a new query.
+
+#### Parameter Styles
+
+The `execute()` method supports two parameter styles with automatic detection:
+
+**Pyformat Style (Default)** - Uses named placeholders `%(name)s` with dictionary parameters:
+
+```python
+cursor.execute(
+    "SELECT * FROM users WHERE name = %(name)s AND age > %(age)s",
+    {"name": "Alice", "age": 25}
+)
+```
+
+**Qmark Style** - Uses positional placeholders `?` with tuple/list parameters:
 
 ```python
 SQL_STATEMENT = """
@@ -161,6 +176,9 @@ cursor.execute(
         200
     )
 )
+```
+
+> **Note:** The driver automatically detects the parameter style based on the SQL query and parameter types. Both styles work interchangeably without any configuration.
 ```
 Return Value: Always returns the cursor object itself so that you can chain methods like fetchone(), fetchall(), or even iterate over the result set directly.
 
@@ -199,6 +217,40 @@ The client then sends the data in smaller chunks, and the server processes it pr
 
 This API executes a single SQL statement against multiple sets of parameters using a high-performance batch execution approach. It internally performs column-wise parameter binding and issues a single batched execute call, significantly improving performance for bulk inserts and updates. The parameter types are inferred from all input rows for correctness and efficiency, and this is ideal for large-scale data operations.
 
+#### Parameter Styles
+
+The `executemany()` method supports both parameter styles with automatic detection:
+
+**Pyformat Style** - Uses named placeholders `%(name)s` with a list of dictionaries:
+
+```python
+users = [
+    {"id": 2, "name": "Bob", "age": 25},
+    {"id": 3, "name": "Charlie", "age": 28},
+    {"id": 4, "name": "Diana", "age": 32},
+]
+
+cursor.executemany(
+    "INSERT INTO users (id, name, age) VALUES (%(id)s, %(name)s, %(age)s)",
+    users
+)
+```
+
+**Qmark Style** - Uses positional placeholders `?` with a list of tuples/lists:
+
+```python
+users = [
+    (2, "Bob", 25),
+    (3, "Charlie", 28),
+    (4, "Diana", 32),
+]
+
+cursor.executemany(
+    "INSERT INTO users (id, name, age) VALUES (?, ?, ?)",
+    users
+)
+```
+
 
 ### execute() vs executemany() - When to use What?
 
@@ -206,6 +258,13 @@ This API executes a single SQL statement against multiple sets of parameters usi
 When you are executing a single SQL statement with one set of parameters. For example, inserting a single row, running a single query, or fetching a specific record. 
 
 ```python
+# Using pyformat style
+cursor.execute(
+    "INSERT INTO users (id, name, age) VALUES (%(id)s, %(name)s, %(age)s)",
+    {"id": 1, "name": "Alice", "age": 30}
+)
+
+# Using qmark style
 cursor.execute(
     "INSERT INTO users (id, name, age) VALUES (?, ?, ?)",
     (1, "Alice", 30)
@@ -216,6 +275,19 @@ cursor.execute(
 When you are executing the same SQL statement multiple times with different sets of parameters. This is ideal for bulk inserts, updates, deletes, and other high-volume operations. 
 
 ```python
+# Using pyformat style
+users = [
+    {"id": 2, "name": "Bob", "age": 25},
+    {"id": 3, "name": "Charlie", "age": 28},
+    {"id": 4, "name": "Diana", "age": 32},
+]
+
+cursor.executemany(
+    "INSERT INTO users (id, name, age) VALUES (%(id)s, %(name)s, %(age)s)",
+    users
+)
+
+# Using qmark style
 users = [
     (2, "Bob", 25),
     (3, "Charlie", 28),
