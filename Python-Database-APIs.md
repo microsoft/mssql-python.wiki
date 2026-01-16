@@ -26,6 +26,7 @@ batch_execute(statements, params, ...) | Method | Efficient batch execution.
 commit() | Method | Commits current transaction.
 rollback() | Method | Rolls back current transaction.
 close() | Method | Closes the connection and frees resources.
+closed | Property | Read-only. Returns `True` if `close()` was called, `False` otherwise.
 autocommit | Property | True when autocommit mode is enabled.
 setautocommit(bool) | Method | Enables/disables autocommit.
 setencoding(encoding, ctype) | Method | Sets encoding for outgoing SQL.

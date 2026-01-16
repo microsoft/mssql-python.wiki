@@ -334,6 +334,40 @@ print(cursor.fetchone()[0])  # b'reset'
 
 ## Connection Attribute
 
+### closed
+
+A read-only property that indicates whether the connection has been explicitly closed.
+
+* Returns `True` if `close()` has been called on this connection.
+* Returns `False` if the connection is still open.
+
+> **Note:** This property reflects whether `close()` was explicitly invoked, not the actual health or connectivity status of the underlying database connection.
+
+Example:
+```python
+from mssql_python import connect
+
+conn = connect(connection_string)
+print(conn.closed)  # False
+
+conn.close()
+print(conn.closed)  # True
+
+# Calling close() multiple times is safe (idempotent)
+conn.close()  # No error raised
+print(conn.closed)  # Still True
+```
+
+With context manager:
+```python
+with connect(connection_string) as conn:
+    print(conn.closed)  # False
+    cursor = conn.cursor()
+    cursor.execute("SELECT 1")
+
+print(conn.closed)  # True (automatically closed after exiting the block)
+```
+
 ### Autocommit
 
 The `autocommit` is a read_only attribute which determines whether SQL statements are committed to the database automatically or only when explicitly requested. By default, `autocommit` is set to True, meaning any changes made (such as INSERT, UPDATE, or DELETE commands) are immediately committed and cannot be rolled back. 
