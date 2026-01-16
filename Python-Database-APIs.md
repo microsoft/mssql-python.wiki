@@ -6,7 +6,7 @@ API / Attribute | Type | Description
 -- | -- | --
 connect(conn_str, autocommit=True) | Function | Creates a Connection object to SQL Server.
 apilevel | Module attribute | DB API spec level supported ("2.0").
-paramstyle | Module attribute | Parameter style ("qmark" = "?").
+paramstyle | Module attribute | Default parameter style ("pyformat"). Supports both `pyformat` (`%(name)s`) and `qmark` (`?`) with automatic detection.
 threadsafety | Module attribute | Thread sharing capability (1: share module, not connections).
 lowercase | Setting | Converts query column names to lowercase when True.
 decimal_separator | Setting | Character used for parsing DECIMAL/NUMERIC (default ".").
