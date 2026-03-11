@@ -41,6 +41,24 @@ conn_str = Server=<your_server_name>;Database=<your_database_name>;Uid=your_user
 | `IpAddressPreference` | Connection Behavior | Specifies IP address preference when resolving hostnames. Values: `IPv4First`, `IPv6First`, `UsePlatformDefault` |
 | `Packet Size`, `PacketSize` | Performance | Network packet size in bytes (range: 512-32767, default: 4096) |
 
+## Reserved Connection String Keywords
+
+The following connection string keywords are **reserved by the mssql-python driver** and cannot be set by the user. If specified, the driver will raise an error.
+
+| Keyword | Driver-Controlled Value |
+|---------|------------------------|
+| `APP` | `MSSQL-Python` |
+| `Driver` | `ODBC Driver 18 for SQL Server` |
+
+### Error behavior
+
+- **`APP=MyApp` in connection string:**  
+  `"Reserved keyword 'app' is controlled by the driver and cannot be specified by the user"`
+
+- **`Application Name=MyApp` in connection string:**  
+  `"Unknown keyword 'application name' is not recognized"`  
+  (`Application Name` is not a recognized synonym in mssql-python; only `APP` is mapped, and it is reserved.)
+
 
 Entra ID authentication is now fully supported on Windows, macOS, and Linux. Platform-specific requirements are outlined in the table below:
 
