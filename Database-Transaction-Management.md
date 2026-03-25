@@ -156,3 +156,21 @@ When using connection pooling (enabled by default), ensure transactions are prop
 
 ### Always Remember to Commit!
 When autocommit is set to False, you must explicitly commit a transaction; otherwise, it will likely be rolled back eventually. For example, when a connection is closed using the close() function, a rollback is always issued. If a Connection object goes out of scope before being closed (e.g., due to an exception), it is automatically deleted by Python, and a rollback is issued as part of the deletion process. The default behavior of the database is to roll back transactions, so always remember to commit your transactions.
+
+### Setting Transaction Isolation Level
+You can set the transaction isolation level programmatically using the set_attr() method on a connection:
+```python
+conn = connect('Server=ServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;)
+
+# Set isolation level to SERIALIZABLE
+conn.set_attr(SQL_ATTR_TXN_ISOLATION, SQL_TXN_SERIALIZABLE)
+```
+
+### Available Isolation Level Constants
+
+Constant | Value | SQL Server Equivalent
+-- | -- | --
+SQL_TXN_READ_UNCOMMITTED | 1 | READ UNCOMMITTED
+SQL_TXN_READ_COMMITTED | 2 | READ COMMITTED (default)
+SQL_TXN_REPEATABLE_READ | 4 | REPEATABLE READ
+SQL_TXN_SERIALIZABLE | 8 | SERIALIZABLE
