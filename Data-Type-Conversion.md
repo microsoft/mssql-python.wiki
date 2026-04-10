@@ -4,7 +4,7 @@ The following table explains how Python objects passed to Cursor.execute() as pa
 
 | Description      | Python Datatype       | ODBC Datatype                        |
 |------------------|-----------------------|--------------------------------------|
-| null             | None                  | SQL_VARCHAR                                 |
+| null             | None                  | SQL_UNKNOWN_TYPE                     |
 | boolean          | bool                  | BIT                                  |
 | integer          | int                   | SQL_TINYINT, SQL_SMALLINT, SQL_INTEGER, SQL_BIGINT                           |
 | floating point   | float                 | SQL_DOUBLE                          |
@@ -16,6 +16,10 @@ The following table explains how Python objects passed to Cursor.execute() as pa
 | timestamp        | datetime.datetime     | SQL_TYPE_TIMESTAMP                   |
 | UUID / GUID      | uuid.UUID             | SQL_GUID                             |
 
+---
+
+> **Note on NULL parameters (`None`):**
+> When `None` is passed as a parameter, the driver uses `SQL_UNKNOWN_TYPE` and calls `SQLDescribeParam` to determine the actual SQL type of the target column (e.g. `SQL_VARBINARY`, `SQL_INTEGER`, etc.). The NULL is then bound with that resolved type. If `SQLDescribeParam` fails (for example, in a generic SELECT not referencing a table column), the driver falls back to `SQL_VARCHAR`. In `executemany()` with an all-NULL column, `SQL_VARCHAR` is used as a safe default for array binding.
 ---
 
 > **Note on Large Text Data (`varchar(max)` / `nvarchar(max)`):**

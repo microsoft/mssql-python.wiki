@@ -359,7 +359,7 @@ In this example, fetchval() executes the query and returns the value of the firs
 
 Fetches all remaining rows from the current result set as a [`pyarrow.Table`](https://arrow.apache.org/docs/python/generated/pyarrow.Table.html).
 
-> **Requires:** `pyarrow` must be installed (`pip install pyarrow`).
+> **Requires:** `pyarrow` must be installed (`pip install pyarrow`). You do **not** need to `import pyarrow` in your own code — the driver imports it internally and raises an `ImportError` with a clear message if it is not installed.
 
 **Parameters:**
 - `batch_size` (int, optional): Number of rows per internal RecordBatch used to build the Table. Defaults to `8192`.
@@ -385,7 +385,7 @@ print(table.num_rows)
 
 Fetches a single [`pyarrow.RecordBatch`](https://arrow.apache.org/docs/python/generated/pyarrow.RecordBatch.html) of up to `batch_size` rows. Call repeatedly to page through the result set. Returns a batch with `num_rows == 0` when the result set is exhausted.
 
-> **Requires:** `pyarrow` must be installed (`pip install pyarrow`).
+> **Requires:** `pyarrow` must be installed (`pip install pyarrow`). You do **not** need to `import pyarrow` in your own code — the driver imports it internally and raises an `ImportError` with a clear message if it is not installed.
 
 **Parameters:**
 - `batch_size` (int, optional): Maximum number of rows in the returned RecordBatch. Defaults to `8192`.
@@ -409,7 +409,7 @@ while True:
 
 Returns a [`pyarrow.RecordBatchReader`](https://arrow.apache.org/docs/python/generated/pyarrow.RecordBatchReader.html) that lazily produces RecordBatches from the result set until all rows are consumed.
 
-> **Requires:** `pyarrow` must be installed (`pip install pyarrow`).
+> **Requires:** `pyarrow` must be installed (`pip install pyarrow`). You do **not** need to `import pyarrow` in your own code — the driver imports it internally and raises an `ImportError` with a clear message if it is not installed.
 
 **Parameters:**
 - `batch_size` (int, optional): Number of rows per yielded RecordBatch. Defaults to `8192`.
