@@ -9,6 +9,7 @@ The mssql_python module provides a set of global attributes and functions that a
 | **threadsafety**       | `1`         | Indicates that threads may share the module but **not connections**. |
 | **lowercase**          | `False`     | If `True`, column names returned from queries are automatically converted to lowercase. |
 | **decimal_separator**  | `"."` (default) | The character used when parsing `NUMERIC`/`DECIMAL` values. Initialized at import from locale, defaults to `"."` if unavailable. |
+| **native_uuid**        | `True` (default) | If `True`, UNIQUEIDENTIFIER columns are returned as `uuid.UUID` objects. If `False`, they are returned as pyodbc-compatible uppercase strings. Can also be set per-connection via `connect(native_uuid=...)`. |
 
 ### Parameter Styles
 
@@ -104,3 +105,28 @@ mssql_python.pooling(enabled=False)
 > ⚠️ Security & Usage Notes
 > * Be careful when changing the `decimal separator`: setting it incorrectly may cause numeric parsing issues or inconsistent behavior across environments.
 > * When enabling `connection pooling`, ensure proper sizing of `max_size` and `idle_timeout` to avoid resource exhaustion or stale connections in long-running applications.
+
+## Explicit Public API (`__all__`)
+
+The `mssql_python` module defines an explicit `__all__` list, making all public symbols directly importable from the root module. This includes:
+
+- **Core functions:** `connect`, `pooling`, `get_settings`, `setDecimalSeparator`, `getDecimalSeparator`
+- **Classes:** `Connection`, `Cursor`, `Row`
+- **SQL type constants:** `SQL_CHAR`, `SQL_VARCHAR`, `SQL_WCHAR`, `SQL_WVARCHAR`, `SQL_INTEGER`, `SQL_BIGINT`, `SQL_DECIMAL`, `SQL_GUID`, etc.
+- **GetInfo constants:** Constants used with `Connection.getinfo()`
+- **Authentication types:** Constants for Entra ID authentication methods
+- **Exceptions:** `Error`, `DatabaseError`, `InterfaceError`, `ProgrammingError`, etc.
+
+```python
+# All public symbols can be imported directly
+from mssql_python import connect, Row, SQL_VARCHAR, Error
+
+# SQL type constants are available at the module level
+import mssql_python
+print(mssql_python.SQL_GUID)  # SQL type constant for UNIQUEIDENTIFIER
+```
+
+This explicit export list ensures:
+- Full compatibility with static type checkers (mypy, pylance, pyright)
+- Improved IDE autocompletion for module-level symbols
+- Clear documentation of the public API surface

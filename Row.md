@@ -1,5 +1,22 @@
 The Row object in the mssql-python module represents a single row of data retrieved from a SQL query. It is designed to be tuple-like, allowing you to access data using both column names and indices. This object is returned by the cursor's fetch functions, such as fetchone, fetchall, and fetchmany.
 
+### Importing the Row Class
+
+The `Row` class is exported at the top level of `mssql_python` and can be imported directly for use in type annotations:
+
+```python
+from mssql_python import connect, Row
+
+def process_user(row: Row) -> str:
+    return f"{row.name} ({row.email})"
+
+conn = connect(conn_str)
+cursor = conn.cursor()
+cursor.execute("SELECT name, email FROM users")
+for row in cursor:
+    print(process_user(row))
+```
+
 ### Key Features
 **Access by Column Name:** Retrieve data using the column names. <br>
 **Access by Index:** Retrieve data using the column indices. <br>

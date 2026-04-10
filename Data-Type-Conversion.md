@@ -54,10 +54,72 @@ The following table describes how database results are converted to Python objec
 | 2-byte text        | SQL_WCHAR                                 | str via UTF-16LE         |
 | binary             | SQL_VARBINARY                             | bytes                        |
 | date               | SQL_TYPE_DATE                             | datetime.date                |
-| time               | SQL_TYPE_TIME                             | datetime.time                |
+| time               | SQL_TYPE_TIME, SQL_SS_TIME2               | datetime.time (with microsecond precision) |
 | timestamp          | SQL_TIMESTAMP                             | datetime.datetime            |
-| UUID / GUID        | SQL_GUID                                  | uuid.UUID (16 byte binary format)  |
+| UUID / GUID        | SQL_GUID                                  | uuid.UUID (default) or uppercase string (when `native_uuid=False`) |
 | datetimeoffset     | SQL_SS_TIMESTAMPOFFSET                    | datetime (with timezone)     |
+
+---
+
+### TIME Column Precision
+
+SQL Server `TIME` and `TIME2` columns support fractional seconds with up to 7 decimal places (100 nanoseconds precision). The `mssql-python` driver fully preserves microsecond precision for `datetime.time` values on both insert and select operations.
+
+```python
+import datetime
+from mssql_python import connect
+
+conn = connect(conn_str)
+cursor = conn.cursor()
+
+# TIME values with microseconds are preserved
+original_time = datetime.time(14, 30, 45, 123456)  # 14:30:45.123456
+cursor.execute("INSERT INTO events (event_time) VALUES (?)", original_time)
+cursor.execute("SELECT event_time FROM events")
+fetched_time = cursor.fetchone()[0]
+
+print(fetched_time.microsecond)  # 123456 - microseconds are preserved
+```
+
+> **Note:** Python's `datetime.time` supports microsecond precision (6 decimal places). SQL Server TIME(7) values with sub-microsecond precision will be rounded to the nearest microsecond.
+
+---
+
+### UUID / UNIQUEIDENTIFIER Configuration
+
+By default, SQL Server `UNIQUEIDENTIFIER` columns are returned as Python `uuid.UUID` objects. This behavior can be configured at the module level or per-connection for compatibility with pyodbc-style string UUIDs.
+
+**Module-level configuration:**
+```python
+import mssql_python
+
+# Check current setting
+settings = mssql_python.get_settings()
+print(settings.native_uuid)  # True (default)
+
+# Change to return UUIDs as uppercase strings
+mssql_python.native_uuid = False
+```
+
+**Per-connection configuration:**
+```python
+from mssql_python import connect
+
+# Override for a specific connection
+conn = connect(conn_str, native_uuid=False)
+
+cursor = conn.cursor()
+cursor.execute("SELECT id FROM items")
+row = cursor.fetchone()
+print(type(row[0]))  # <class 'str'> - e.g., "A1B2C3D4-E5F6-..."
+```
+
+| Setting | UUID Format | Example Value |
+|---------|-------------|---------------|
+| `native_uuid=True` (default) | `uuid.UUID` object | `UUID('a1b2c3d4-e5f6-...')` |
+| `native_uuid=False` | Uppercase string | `'A1B2C3D4-E5F6-...'` |
+
+> **Migration Note:** Teams migrating from pyodbc can set `native_uuid=False` at the module level for backward compatibility, then incrementally adopt `uuid.UUID` objects on a per-connection basis.
 
 
 

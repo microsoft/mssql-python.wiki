@@ -4,16 +4,18 @@ Following is the consolidated, comprehensive table combining all information abo
 
 API / Attribute | Type | Description
 -- | -- | --
-connect(conn_str, autocommit=True) | Function | Creates a Connection object to SQL Server.
+connect(conn_str, autocommit=True, native_uuid=None) | Function | Creates a Connection object to SQL Server. Per-connection UUID format override via `native_uuid`.
 apilevel | Module attribute | DB API spec level supported ("2.0").
 paramstyle | Module attribute | Default parameter style ("pyformat"). Supports both `pyformat` (`%(name)s`) and `qmark` (`?`) with automatic detection.
 threadsafety | Module attribute | Thread sharing capability (1: share module, not connections).
 lowercase | Setting | Converts query column names to lowercase when True.
 decimal_separator | Setting | Character used for parsing DECIMAL/NUMERIC (default ".").
+native_uuid | Setting | If True (default), returns UUID as `uuid.UUID`; if False, returns pyodbc-compatible uppercase strings.
 get_settings() | Function | Returns global driver settings object.
 setDecimalSeparator(separator) | Function | Sets decimal separator globally.
 getDecimalSeparator() | Function | Gets current decimal separator.
 pooling(max_size, idle_timeout, enabled) | Function | Configures client-side connection pooling.
+__all__ | Module attribute | Explicit list of public symbols for static type checker compatibility.
 
 
 ## Connection Class
@@ -55,6 +57,9 @@ fetchone() | Method | Fetches next row or None.
 fetchmany(size=None) | Method | Fetches batch of rows.
 fetchall() | Method | Fetches all remaining rows.
 fetchval() | Method | Returns first column of first row.
+arrow() | Method | Fetches all remaining rows as a PyArrow Table.
+arrow_batch(size=None) | Method | Fetches rows as a PyArrow RecordBatch.
+arrow_reader() | Method | Returns a PyArrow RecordBatchReader for streaming.
 nextset() | Method | Moves to next result set.
 next() | Method | Advances and returns next row (iteration support).
 skip(count) | Method | Skips N rows.
@@ -90,7 +95,7 @@ Context Manager Support | Feature | Cursors support with statement for automatic
 
 API / Name | Type / Feature | Description
 -- | -- | --
-Row object | Object | Represents a single row; supports column access by name or index; iterable.
+Row object | Object | Represents a single row; supports column access by name or index; iterable. Directly importable: `from mssql_python import Row`.
 cursor_description | Attribute (Row) | Copy of Cursor.description from the cursor that created the row.
 lowercase | Attribute | Case-insensitive column access when global lowercase=True
 
