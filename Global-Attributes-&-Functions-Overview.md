@@ -9,7 +9,7 @@ The mssql_python module provides a set of global attributes and functions that a
 | **threadsafety**       | `1`         | Indicates that threads may share the module but **not connections**. |
 | **lowercase**          | `False`     | If `True`, column names returned from queries are automatically converted to lowercase. |
 | **decimal_separator**  | `"."` (default) | The character used when parsing `NUMERIC`/`DECIMAL` values. Initialized at import from locale, defaults to `"."` if unavailable. |
-| **native_uuid**        | `True` (default) | If `True`, UNIQUEIDENTIFIER columns are returned as `uuid.UUID` objects. If `False`, they are returned as pyodbc-compatible uppercase strings. Can also be set per-connection via `connect(native_uuid=...)`. |
+| **native_uuid**        | `True` (default) | If `True`, UNIQUEIDENTIFIER columns are returned as `uuid.UUID` objects. If `False`, they are returned as uppercase strings. Can also be set per-connection via `connect(native_uuid=...)`. |
 
 ### Parameter Styles
 

@@ -10,7 +10,7 @@ paramstyle | Module attribute | Default parameter style ("pyformat"). Supports b
 threadsafety | Module attribute | Thread sharing capability (1: share module, not connections).
 lowercase | Setting | Converts query column names to lowercase when True.
 decimal_separator | Setting | Character used for parsing DECIMAL/NUMERIC (default ".").
-native_uuid | Setting | If True (default), returns UUID as `uuid.UUID`; if False, returns pyodbc-compatible uppercase strings.
+native_uuid | Setting | If True (default), returns UUID as `uuid.UUID`; if False, returns uppercase strings.
 get_settings() | Function | Returns global driver settings object.
 setDecimalSeparator(separator) | Function | Sets decimal separator globally.
 getDecimalSeparator() | Function | Gets current decimal separator.

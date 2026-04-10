@@ -87,7 +87,7 @@ print(fetched_time.microsecond)  # 123456 - microseconds are preserved
 
 ### UUID / UNIQUEIDENTIFIER Configuration
 
-By default, SQL Server `UNIQUEIDENTIFIER` columns are returned as Python `uuid.UUID` objects. This behavior can be configured at the module level or per-connection for compatibility with pyodbc-style string UUIDs.
+By default, SQL Server `UNIQUEIDENTIFIER` columns are returned as Python `uuid.UUID` objects. This behavior can be configured at the module level or per-connection to return uppercase string representations instead.
 
 **Module-level configuration:**
 ```python
@@ -119,7 +119,7 @@ print(type(row[0]))  # <class 'str'> - e.g., "A1B2C3D4-E5F6-..."
 | `native_uuid=True` (default) | `uuid.UUID` object | `UUID('a1b2c3d4-e5f6-...')` |
 | `native_uuid=False` | Uppercase string | `'A1B2C3D4-E5F6-...'` |
 
-> **Migration Note:** Teams migrating from pyodbc can set `native_uuid=False` at the module level for backward compatibility, then incrementally adopt `uuid.UUID` objects on a per-connection basis.
+> **Note:** Set `native_uuid=False` at the module level if you need uppercase string UUIDs, then incrementally adopt `uuid.UUID` objects on a per-connection basis.
 
 
 
