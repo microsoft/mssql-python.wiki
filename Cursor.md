@@ -355,6 +355,83 @@ print(count)  # Outputs the number of users in the 'users' table
 ```
 In this example, fetchval() executes the query and returns the value of the first column in the first row of the result set, which in this case is the count of users.
 
+### arrow(batch_size=8192)
+
+Fetches all remaining rows from the current result set as a [`pyarrow.Table`](https://arrow.apache.org/docs/python/generated/pyarrow.Table.html).
+
+> **Requires:** `pyarrow` must be installed (`pip install pyarrow`).
+
+**Parameters:**
+- `batch_size` (int, optional): Number of rows per internal RecordBatch used to build the Table. Defaults to `8192`.
+
+**Returns:** A `pyarrow.Table` containing all remaining rows.
+
+```python
+import mssql_python
+
+conn = mssql_python.connect(conn_str)
+cursor = conn.cursor()
+
+cursor.execute("SELECT id, name, score FROM results")
+table = cursor.arrow()
+
+print(table.schema)
+print(table.num_rows)
+```
+
+---
+
+### arrow_batch(batch_size=8192)
+
+Fetches a single [`pyarrow.RecordBatch`](https://arrow.apache.org/docs/python/generated/pyarrow.RecordBatch.html) of up to `batch_size` rows. Call repeatedly to page through the result set. Returns a batch with `num_rows == 0` when the result set is exhausted.
+
+> **Requires:** `pyarrow` must be installed (`pip install pyarrow`).
+
+**Parameters:**
+- `batch_size` (int, optional): Maximum number of rows in the returned RecordBatch. Defaults to `8192`.
+
+**Returns:** A `pyarrow.RecordBatch`.
+
+```python
+cursor.execute("SELECT id, value FROM sensor_data")
+
+while True:
+    batch = cursor.arrow_batch(batch_size=1000)
+    if batch.num_rows == 0:
+        break
+    # process batch
+    print(f"Fetched {batch.num_rows} rows")
+```
+
+---
+
+### arrow_reader(batch_size=8192)
+
+Returns a [`pyarrow.RecordBatchReader`](https://arrow.apache.org/docs/python/generated/pyarrow.RecordBatchReader.html) that lazily produces RecordBatches from the result set until all rows are consumed.
+
+> **Requires:** `pyarrow` must be installed (`pip install pyarrow`).
+
+**Parameters:**
+- `batch_size` (int, optional): Number of rows per yielded RecordBatch. Defaults to `8192`.
+
+**Returns:** A `pyarrow.RecordBatchReader`.
+
+```python
+cursor.execute("SELECT * FROM large_table")
+reader = cursor.arrow_reader(batch_size=500)
+
+# Iterate over batches lazily
+for batch in reader:
+    print(f"Batch: {batch.num_rows} rows")
+
+# Or read all batches into a Table at once
+cursor.execute("SELECT * FROM large_table")
+reader = cursor.arrow_reader()
+table = reader.read_all()
+```
+
+---
+
 ### nextset()
 
 Advances the cursor to the next result set if the executed statement returns multiple sets of results.

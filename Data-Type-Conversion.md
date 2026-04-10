@@ -58,6 +58,7 @@ The following table describes how database results are converted to Python objec
 | timestamp          | SQL_TIMESTAMP                             | datetime.datetime            |
 | UUID / GUID        | SQL_GUID                                  | uuid.UUID (default) or uppercase string (when `native_uuid=False`) |
 | datetimeoffset     | SQL_SS_TIMESTAMPOFFSET                    | datetime (with timezone)     |
+| sql_variant        | SQL_SS_VARIANT (-150)                     | Underlying base type (see [sql_variant](#sql_variant) below) |
 
 ---
 
@@ -120,6 +121,40 @@ print(type(row[0]))  # <class 'str'> - e.g., "A1B2C3D4-E5F6-..."
 | `native_uuid=False` | Uppercase string | `'A1B2C3D4-E5F6-...'` |
 
 > **Note:** Set `native_uuid=False` at the module level if you need uppercase string UUIDs, then incrementally adopt `uuid.UUID` objects on a per-connection basis.
+
+---
+
+### sql_variant
+
+SQL Server's `sql_variant` type can store values of various base data types in a single column. When `mssql-python` fetches a `sql_variant` column, it automatically detects the underlying data type of each stored value and converts it to the corresponding Python type.
+
+The mapping follows the same rules as the standard SQL type conversion table above. The supported underlying base types are:
+
+| sql_variant Underlying Type            | Python Type            |
+|----------------------------------------|------------------------|
+| INTEGER, SMALLINT, BIGINT, TINYINT     | `int`                  |
+| REAL, FLOAT, DOUBLE                    | `float`                |
+| NUMERIC, DECIMAL                       | `decimal.Decimal`      |
+| BIT                                    | `bool`                 |
+| CHAR, VARCHAR                          | `str`                  |
+| NCHAR, NVARCHAR                        | `str`                  |
+| VARBINARY, BINARY                      | `bytes`                |
+| DATE                                   | `datetime.date`        |
+| TIME, TIME2                            | `datetime.time`        |
+| DATETIME, DATETIME2                    | `datetime.datetime`    |
+| UNIQUEIDENTIFIER                       | `uuid.UUID`            |
+| NULL                                   | `None`                 |
+
+```python
+cursor.execute("SELECT variant_col FROM my_table")
+row = cursor.fetchone()
+
+# The Python type reflects the underlying SQL Server type of the stored value
+value = row[0]
+print(type(value), value)
+```
+
+> **Note:** SQL Server restricts the types that can be stored in a `sql_variant` column. The following types cannot be stored in `sql_variant`: `text`, `ntext`, `image`, `xml`, `varchar(max)`, `nvarchar(max)`, `varbinary(max)`, `rowversion`/`timestamp`, spatial types, `hierarchyid`, and CLR UDTs.
 
 
 
