@@ -4,7 +4,7 @@ Following is the consolidated, comprehensive table combining all information abo
 
 API / Attribute | Type | Description
 -- | -- | --
-connect(conn_str, autocommit=True, native_uuid=None) | Function | Creates a Connection object to SQL Server. Per-connection UUID format override via `native_uuid`.
+connect(conn_str, autocommit=True, native_uuid=True) | Function | Creates a Connection object to SQL Server. Per-connection UUID format override via `native_uuid`.
 apilevel | Module attribute | DB API spec level supported ("2.0").
 paramstyle | Module attribute | Default parameter style ("pyformat"). Supports both `pyformat` (`%(name)s`) and `qmark` (`?`) with automatic detection.
 threadsafety | Module attribute | Thread sharing capability (1: share module, not connections).
