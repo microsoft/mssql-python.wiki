@@ -112,7 +112,7 @@ conn = mssql_python.connect(connection_string)
 
 1. **Register an application** in Microsoft Entra ID and generate a **client secret**.
 2. **Grant the service principal** the necessary permissions (e.g., `db_datareader`, `db_datawriter`, or admin access) on the Azure SQL resource.
-3. Use the **client ID**, **client secret**, and **tenant ID** in the connection string to authenticate.
+3. Use the **client ID** and **client secret** in the connection string to authenticate. The tenant is automatically inferred from the Azure SQL server endpoint.
 
 Below is an example of how to use this authentication method with `mssql_python`:
 
@@ -125,7 +125,6 @@ Database=your-database;
 Authentication=ActiveDirectoryServicePrincipal;
 UID=your-client-id;
 PWD=your-client-secret;
-Authority Id=your-tenant-id;
 Encrypt=yes;
 """
 
