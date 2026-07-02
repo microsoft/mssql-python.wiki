@@ -66,7 +66,3 @@ You can iterate over the columns in a Row object to access all the data.
 for column in row:
     print(column)
 ```
-
-### Attributes
-**cursor_description**
-A copy of the Cursor.description object from the Cursor that created this row. This contains the column names and data types of the columns. See [Cursor.description](https://github.com/microsoft/mssql-python/wiki/Cursor#description)
