@@ -40,6 +40,14 @@ Windows, MacOS and Linux (manylinux - Debian, Ubuntu, RHEL, SUSE (x64 only) & mu
 > SUSE Linux ARM64 is not supported by Microsoft ODBC Driver. Use x64 architecture for SUSE deployments.
 > Minimum supported version required for Python is version 3.10. 
 
+### ODBC Driver Dependency
+
+Starting with v1.13.0, the Microsoft ODBC driver ships in a separate package, **`mssql-python-odbc`**, rather than being bundled inside the `mssql-python` wheel. `mssql-python` declares a hard dependency on it, so `pip install mssql-python` still pulls the driver package automatically — no extra steps are required for a normal online install.
+
+> **Note:**
+> - This means the driver binaries are versioned and managed independently, and `mssql-python` wheels are smaller.
+> - For offline or air-gapped installs, download both `mssql-python` and `mssql-python-odbc` (plus their dependencies) ahead of time, for example with `pip download mssql-python`.
+
 ### Using Virtual Environment
 
 ##### 1. Create a virtual environment

@@ -291,6 +291,8 @@ cursor.execute("SELECT CAST('hello' AS VARCHAR(10))")
 print(cursor.fetchone()[0])  # Output: 'hello'
 ```
 
+> **Note on dispatch (pyodbc parity):** Converters are dispatched on the raw ODBC **integer SQL type code** of each column (e.g. `SQL_DECIMAL`, `SQL_INTEGER`, `SQL_DATE`), so registering a converter with an integer SQL type constant applies to columns of that type. If no converter matches the SQL type code, the driver falls back to the column's mapped Python type. A `SQL_WVARCHAR` converter only applies to string/binary columns and is never used as an unconditional catch-all for numeric, date, or other non-string columns.
+
 ### get_output_converter(sqltype)
 
 Returns the currently registered converter function for a given SQL type.
@@ -602,6 +604,38 @@ The pooling mechanism follows a health-first reuse strategy to guarantee connect
 **Per-Connection-String Isolation**
 1. Each unique connection string maintains its own independent pool.
 2. Pools do not share or reuse connections across different connection strings.
+
+**Identity-Aware Pooling (Microsoft Entra ID)**
+
+For Microsoft Entra ID (access-token) connections — whether authenticated via `Authentication=ActiveDirectory*`, the `token_provider=` parameter, or a raw `attrs_before[SQL_COPT_SS_ACCESS_TOKEN]` — pooling is enabled and made identity-aware:
+
+1. **Per-identity isolation.** The pool key is the sanitized connection string plus a per-identity discriminator, so callers authenticated as different principals (different managed identities, signed-in accounts, or tokens) land in separate pool buckets and are never handed each other's authenticated connection.
+2. **Deferred token acquisition (where possible).** For managed-identity and interactive/device-code auth, token acquisition is deferred until the pool actually opens a physical connection, so a same-identity pool hit does not re-acquire a token on every `connect()`.
+3. **Automatic near-expiry refresh — managed identity and interactive/device-code only.** Pools keyed on a stable identity (system- or user-assigned managed identity, or an account-stable interactive/device-code sign-in) automatically refresh a connection whose token is near expiry on checkout. Pools keyed on the token itself — `token_provider=`, `DefaultAzureCredential`, and raw `attrs_before` access tokens — are **not** expiry-aware: the pooled connection is reused until it is closed, and a rotated token opens a new pool bucket. For those, recycle long-lived connections in your application before the token expires.
+
+**Examples**
+
+```python
+# Different identities against the same server land in separate pools
+from azure.identity import ManagedIdentityCredential
+
+conn_a = mssql_python.connect(conn_str, token_provider=ManagedIdentityCredential(client_id="app-a-id"))
+conn_b = mssql_python.connect(conn_str, token_provider=ManagedIdentityCredential(client_id="app-b-id"))
+# conn_a and conn_b never share a pooled connection
+```
+
+```python
+# token_provider= / DefaultAzureCredential pools are NOT expiry-aware — recycle yourself
+from azure.identity import DefaultAzureCredential
+
+def open_conn():
+    return mssql_python.connect(conn_str, token_provider=DefaultAzureCredential())
+
+conn = open_conn()
+# For long-lived workers, close and reopen before the token expires:
+conn.close()
+conn = open_conn()
+```
 
 **Shutdown**
 1. ConnectionPoolManager.closePools() gracefully closes all pooled connections during Python interpreter shutdown.

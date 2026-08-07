@@ -314,3 +314,107 @@ conn = mssql_python.connect(conn_str, attrs_before={SQL_COPT_SS_ACCESS_TOKEN: ge
 ```
 > #### ⚠️ NOTE
 > The connection string must **not** include `UID`, `PWD`, `Authentication`, or `Trusted_Connection`.
+
+### 9. Using a Custom Token Provider (`token_provider=`)
+
+The `token_provider=` parameter on `connect()` lets you pass an [Azure Identity](https://learn.microsoft.com/python/api/overview/azure/identity-readme) credential (or any compatible object) directly, instead of encoding the authentication method in the connection string or hand-packing a token struct with `attrs_before`. The driver calls the provider's `.get_token(scope)` method to acquire an access token for SQL Server, bypassing the driver's built-in credential map.
+
+```python
+import mssql_python
+from azure.identity import AzureCliCredential
+
+conn = mssql_python.connect(
+    "Server=your-server.database.windows.net;Database=your-database;Encrypt=yes;",
+    token_provider=AzureCliCredential(),
+)
+```
+
+#### What counts as a token provider (supported)
+
+A token provider is **any object that exposes a callable `.get_token(scope)` method returning an object with a `.token` attribute** (the raw JWT string). The following are supported:
+
+- **All `azure-identity` credential classes** — for example `DefaultAzureCredential`, `AzureCliCredential`, `ManagedIdentityCredential`, `CertificateCredential`, `ClientSecretCredential`, `EnvironmentCredential`, and `InteractiveBrowserCredential`.
+- **Any custom object** with a matching `.get_token(scope)` method — for example, a thin wrapper around a token obtained from Microsoft Fabric's `mssparkutils`. You do **not** need to depend on `azure-identity` for this to work.
+
+#### Examples
+
+Each snippet assumes `import mssql_python` and a `conn_str` holding your `Server=...;Database=...;Encrypt=yes;` string.
+
+```python
+# Portable default: picks the right credential per environment (CLI in dev, MI in prod)
+from azure.identity import DefaultAzureCredential
+
+conn = mssql_python.connect(conn_str, token_provider=DefaultAzureCredential())
+```
+
+```python
+# User-assigned managed identity (production)
+from azure.identity import ManagedIdentityCredential
+
+cred = ManagedIdentityCredential(client_id="<user-assigned-mi-client-id>")
+conn = mssql_python.connect(conn_str, token_provider=cred)
+```
+
+```python
+# Custom provider: any object with .get_token(scope) -> object with a .token attribute
+from types import SimpleNamespace
+
+class FabricTokenProvider:
+    def get_token(self, scope):
+        raw_jwt = mssparkutils.credentials.getToken("https://database.windows.net/")
+        return SimpleNamespace(token=raw_jwt)
+
+conn = mssql_python.connect(conn_str, token_provider=FabricTokenProvider())
+```
+
+#### When to use `token_provider=` vs. `Authentication=`
+
+- For environment-portable code, prefer `Authentication=ActiveDirectoryDefault` in the connection string — the built-in `DefaultAzureCredential` automatically picks the right credential per environment (Azure CLI during development, Managed Identity in production).
+- Use `token_provider=` when you need explicit control over token acquisition — for example, excluding specific providers, using a credential that is not in the built-in map, or passing custom options (such as a user-assigned managed identity client ID) to the credential constructor.
+
+#### Rules and behavior
+
+- **One token source only.** You may supply **exactly one** of: `token_provider=`, `Authentication=` in the connection string, or `attrs_before[SQL_COPT_SS_ACCESS_TOKEN]`. Combining `token_provider=` with either of the other two raises `InterfaceError` at `connect()` time.
+- **`UID`, `PWD`, and `Trusted_Connection` are ignored.** When `token_provider=` is set, access-token authentication takes over. If those keywords are present in the connection string they are silently dropped and a `UserWarning` is emitted — remove them to avoid the warning.
+- **Fail-fast validation.** The token is acquired once, up front, so an invalid or unauthorized credential fails immediately at `connect()` — `InterfaceError` (missing `.get_token`, or an empty/invalid token) or `OperationalError` (token acquisition failed) — rather than later during a query.
+- **Bulk copy is supported.** The same credential is honored by the [bulk copy](https://github.com/microsoft/mssql-python/wiki/Bulk-Copy-(BCP)-API-Reference) APIs, which acquire a fresh token from the provider for the bulk-copy connection.
+
+#### Out of scope / current limitations
+
+- **Commercial cloud only.** The token scope is fixed to the Azure **commercial** cloud (`https://database.windows.net/.default`). **Sovereign clouds — Azure US Government, Azure China (21Vianet), and Azure Germany — are not supported** through this parameter; a token acquired for a different audience is rejected by SQL Server at login. For sovereign clouds, acquire the token yourself and pass it via `attrs_before[SQL_COPT_SS_ACCESS_TOKEN]` instead (see [section 8](#8-authenticating-with-an-access-token)).
+- **No token refresh on a live connection.** The access token is a *pre-connect* attribute and cannot be refreshed on an already-open connection. For long-lived connections, your application must close and reopen the connection before the token expires. Pooled `token_provider=` connections are keyed on the token and are **not** expiry-aware — they are reused until closed. See [Connection pooling](https://github.com/microsoft/mssql-python/wiki/Connection#connection-pooling).
+- **Continuous Access Evaluation (CAE) is not handled.** CAE claims challenges require native driver support and are tracked as follow-up work.
+- **Interactive credentials block `connect()`.** Credentials such as `InteractiveBrowserCredential` pause `connect()` until the user completes sign-in. Prefer non-interactive credentials in server or unattended contexts.
+
+#### Working around the limitations
+
+```python
+# No refresh on a live connection: reopen before the token expires
+from azure.identity import DefaultAzureCredential
+
+def open_conn():
+    return mssql_python.connect(conn_str, token_provider=DefaultAzureCredential())
+
+conn = open_conn()
+# For a long-lived worker, periodically recycle to pick up a fresh token:
+conn.close()
+conn = open_conn()
+```
+
+```python
+# Sovereign cloud (e.g. Azure US Government): acquire the token yourself,
+# then pass it via attrs_before instead of token_provider=
+from azure.identity import AzureAuthorityHosts, DefaultAzureCredential
+import struct
+
+SQL_COPT_SS_ACCESS_TOKEN = 1256
+cred = DefaultAzureCredential(authority=AzureAuthorityHosts.AZURE_GOVERNMENT)
+token_bytes = cred.get_token(
+    "https://database.usgovcloudapi.net/.default"
+).token.encode("utf-16le")
+token_struct = struct.pack(f"<I{len(token_bytes)}s", len(token_bytes), token_bytes)
+
+conn = mssql_python.connect(
+    conn_str, attrs_before={SQL_COPT_SS_ACCESS_TOKEN: token_struct}
+)
+```

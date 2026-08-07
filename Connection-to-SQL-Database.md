@@ -88,6 +88,22 @@ conn_str = "Server=<your_server_name>;Database=<your_db_name>;Trusted_Connection
 conn = connect(conn_str)
 ```
 
+### Microsoft Entra ID with a custom credential (`token_provider=`)
+
+`connect()` also accepts a `token_provider=` keyword argument for Microsoft Entra ID authentication. Pass any Azure Identity credential (any object exposing a `.get_token(scope)` method, such as `DefaultAzureCredential`, `AzureCliCredential`, or `ManagedIdentityCredential`) and the driver acquires the access token for you.
+
+```python
+from mssql_python import connect
+from azure.identity import DefaultAzureCredential
+
+conn = connect(
+    "Server=<your_server_name>.database.windows.net;Database=<your_db_name>;Encrypt=yes;",
+    token_provider=DefaultAzureCredential(),
+)
+```
+
+> **Scope & rules:** `token_provider=` accepts any object with a `.get_token(scope)` method (all `azure-identity` credentials qualify). It is mutually exclusive with `Authentication=` and with `attrs_before[SQL_COPT_SS_ACCESS_TOKEN]` — supplying more than one token source raises `InterfaceError`. The token scope is fixed to the Azure **commercial** cloud; sovereign clouds (US Government, China, Germany) are out of scope. See [Microsoft Entra ID support](https://github.com/microsoft/mssql-python/wiki/Microsoft-Entra-ID-support#9-using-a-custom-token-provider-token_provider) for full details and limitations.
+
 
 ## cursor() Method
 
