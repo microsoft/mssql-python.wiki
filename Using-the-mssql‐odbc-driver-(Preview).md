@@ -3,14 +3,14 @@
 | Provider | What it is | Status |
 |---|---|---|
 | `msodbcsql18` | Microsoft ODBC Driver 18 for SQL Server, the established C++ driver | Default, unchanged |
-| `mssql-odbc` | A new ODBC driver written in Rust | **Alpha**, opt-in |
+| `mssql-odbc` | A new ODBC driver written in Rust | **Preview**, opt-in |
 
 This page covers what works today when you opt in to `mssql-odbc`, and what
 differs from `msodbcsql18`.
 
 > **Note:** `mssql-odbc` is under active development and validation. It is not
 > yet a complete replacement for Microsoft ODBC Driver 18, so keep
-> `msodbcsql18` as your production default for now. We intend to close the alpha
+> `msodbcsql18` as your production default for now. We intend to close the preview
 > gaps in upcoming releases, except for intentional exclusions explicitly
 > identified below.
 
