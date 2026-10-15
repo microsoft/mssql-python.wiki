@@ -1,0 +1,156 @@
+`mssql-python` loads one of two native ODBC providers:
+
+| Provider | What it is | Status |
+|---|---|---|
+| `msodbcsql18` | Microsoft ODBC Driver 18 for SQL Server, the established C++ driver | Default, unchanged |
+| `mssql-odbc` | A new ODBC driver written in Rust | **Alpha**, opt-in |
+
+This page covers what works today when you opt in to `mssql-odbc`, and what
+differs from `msodbcsql18`.
+
+> **Note:** `mssql-odbc` is under active development and validation. It is not
+> yet a complete replacement for Microsoft ODBC Driver 18, so keep
+> `msodbcsql18` as your production default for now. We intend to close the alpha
+> gaps in upcoming releases, except for intentional exclusions explicitly
+> identified below.
+
+## Availability
+
+The driver ships inside the `mssql-python-rs` package as prebuilt wheels for
+CPython 3.10 and later:
+
+| Platform | Architectures |
+|---|---|
+| Windows | x64; ARM64 on CPython 3.11+ |
+| macOS | universal2 (x86_64 + arm64), macOS 15 or later |
+| Linux (glibc) | x86_64, aarch64 — `manylinux_2_28` and `manylinux_2_34` |
+| Linux (musl) | x86_64, aarch64 — `musllinux_1_2` |
+
+## Enabling the driver
+
+`mssql-python` already depends on `mssql-python-rs`, so a normal install brings
+the Rust driver with it:
+
+```bash
+pip install mssql-python
+```
+
+If you install with `--no-deps` or from a private index, install
+`mssql-python-rs` explicitly as well.
+
+Select the provider **before the first connection**, either with an environment
+variable:
+
+```bash
+# PowerShell
+$env:MSSQL_PYTHON_NATIVE_PROVIDER = "mssql-odbc"
+
+# bash, zsh
+export MSSQL_PYTHON_NATIVE_PROVIDER=mssql-odbc
+```
+
+or from Python:
+
+```python
+import mssql_python
+
+mssql_python.native_provider = "mssql-odbc"
+```
+
+Then connect as usual:
+
+```python
+connection = mssql_python.connect(
+    "Server=localhost,1433;Database=testdb;UID=sa;PWD=<password>;"
+    "Encrypt=Yes;TrustServerCertificate=Yes"
+)
+```
+
+> **Note:** The environment variable wins when both are set, and a conflicting
+> assignment raises a `RuntimeWarning`. The choice is frozen once the driver
+> loads, so changing it after the first connection is ignored (also with a
+> `RuntimeWarning`). Call `mssql_python.get_native_provider_info()` to see the
+> provider details. Before connecting, this reports the selection, not proof
+> that the native driver has loaded successfully.
+
+To go back, unset the variable (or set it to `msodbcsql18`) and restart the
+process.
+
+## What works today
+
+`mssql-odbc` implements every ODBC function that `mssql-python` calls, so most
+applications can switch providers without code changes. Check
+[Known issues](#known-issues) for the remaining differences.
+
+| Area | Notes |
+|---|---|
+| Connection lifecycle | Connect, `close()`, `with` blocks, login timeout, diagnostics, and changing the current database. Connection-string settings include `ApplicationIntent`, `MultiSubnetFailover`, `IpAddressPreference`, `PacketSize`, `KeepAlive`, and `ConnectRetryCount` / `ConnectRetryInterval` (idle connection resiliency). |
+| Authentication | SQL authentication (`UID` / `PWD`); Windows authentication (`Trusted_Connection=Yes`, using SSPI on Windows or Kerberos on Linux and macOS); and Microsoft Entra interactive, device code, service principal, managed identity, default credential, and access token. Entra integrated and password authentication are not supported; see Known issues. |
+| TLS | `Encrypt`, `TrustServerCertificate`, `HostnameInCertificate`, and `ServerCertificate`. |
+| Query execution | Direct and prepared execution, prepared-plan reuse, `qmark` parameters, and the `pyformat` conversion `mssql-python` performs. |
+| ODBC escape syntax | Function, date/time, outer-join, GUID, `LIKE ... {escape ...}`, interval, and `{encrypt ...}` escape forms. |
+| Stored procedures | Call them with T-SQL or positional `{call ...}` syntax through `execute()`, read result sets, and advance with `nextset()`. |
+| Input parameters | Scalar parameters, SQL `NULL`, `setinputsizes()`, and mixed regular/streamed parameters. |
+| Large parameters | Large text and binary parameters stream to the server on the ordinary binding path; XML and UDT parameter limitations are listed below. |
+| `executemany()` | Batched with ODBC parameter arrays. Rows containing streamed values fall back to row-by-row execution. |
+| Row fetching | `fetchone()`, `fetchmany()`, `fetchall()`, iteration, `fetchval()`, typed conversion, and large text/binary streaming. |
+| Arrow fetching | `arrow_batch()`, `arrow()`, and `arrow_reader()`. Requires `pyarrow`. |
+| Multiple result sets | `nextset()`, including results produced by parameter arrays. |
+| Transactions | Autocommit, commit, rollback, the automatic commit (or rollback, if an error escaped) that happens when a `with connect(...)` block ends, and the read-uncommitted, read-committed, repeatable-read, serializable, and snapshot isolation levels. |
+| Query timeout | Set `Connection.timeout` (in seconds) to bound statements run by that connection's cursors; expiry raises `OperationalError`. `0` means no timeout. This is separate from the login timeout passed as `connect(timeout=...)`. |
+| Connection pooling | The built-in `mssql-python` pool, including connection reset on checkout and separate pools per Microsoft Entra identity. |
+| Metadata APIs | `tables()`, `columns()`, `primaryKeys()`, `foreignKeys()`, `statistics()`, `rowIdColumns()`, `rowVerColumns()`, `procedures()`, and `getTypeInfo()`. |
+| Encoding and converters | Default wide-character encoding and output converters. Custom narrow-character decoding and non-Unicode parameter conversion have limitations below. |
+
+### Data types
+
+All SQL Server data types can be read, and all parameter types that
+`mssql-python` binds are supported. `xml`, `json`, and `vector` values are
+returned as `str` (`vector` as a JSON array), and CLR types such as `geometry`,
+`geography`, and `hierarchyid` as `bytes`. For other Python mappings, see
+[Data Type Conversion](https://github.com/microsoft/mssql-python/wiki/Data-Type-Conversion).
+For type-specific limitations, see [Known issues](#known-issues).
+
+## Known issues
+
+Check these differences before switching a workload from `msodbcsql18`.
+
+| Issue | Details | Workaround |
+|---|---|---|
+| **Microsoft Entra integrated authentication** | `Authentication=ActiveDirectoryIntegrated` is not supported. Windows authentication (`Trusted_Connection=Yes`) is unaffected. | Use another Entra method, or keep `msodbcsql18`. |
+| **Microsoft Entra password authentication** | `Authentication=ActiveDirectoryPassword` is not supported, and support is not planned because this method cannot satisfy MFA. SQL authentication (`UID` / `PWD`) is unaffected. | Use another Entra method, such as a service principal, managed identity, or access token. |
+| **`attrs_before` settings** | Authentication, application intent, and multi-subnet failover can't be set as numeric attributes. Statement attributes other than query timeout are rejected. | Use the equivalent connection-string keywords. |
+| **Multi-address hosts** | Transparent Network IP Resolution (TNIR) is not supported, and `TransparentNetworkIPResolution` is ignored. Addresses are tried one at a time, so an unreachable address can delay the connection. Server-assisted DNS caching and enhanced routing are not negotiated. | Set `MultiSubnetFailover=Yes` for availability group listeners and other multi-address hosts. |
+| **Transient DNS failures** | If a DNS lookup fails, the driver doesn't fall back to the last successful address. ([#457](https://github.com/microsoft/mssql-rs/issues/457)) | Retry the connection. |
+| **Data classification** | Sensitivity classification metadata is not available, and `SQL_COPT_SS_DATACLASSIFICATION_VERSION` (`1400`) is not supported. | Query `sys.sensitivity_classifications`. |
+| **Multithreading** | Multithreaded use has not been validated. | Keep `msodbcsql18` for multithreaded workloads. |
+| **`fork()` after connecting** | On Linux, a process forked after the parent has connected can hang when it uses the driver, even with a new connection. With pooling enabled, the parent can hang too. ([#566](https://github.com/microsoft/mssql-rs/issues/566)) | Use the `spawn` start method and connect inside each worker. |
+| **Cancelling a running statement** | A running query or fetch can't be interrupted. For example, closing an `arrow_reader()` doesn't stop a read in progress on another thread. | Use `Connection.timeout` to limit long-running statements. |
+| **Unread results** | Closing a cursor, or running another statement, reads and discards remaining results instead of cancelling them, which can be slow. Closing a cursor that used a prepared statement ignores `Connection.timeout` and can hang if the server stops responding. ([#546](https://github.com/microsoft/mssql-rs/issues/546)) | Fetch only the rows you need, for example with `TOP`. |
+| **Large `xml` and UDT parameters** | Values bound as `SQL_SS_XML` or `SQL_SS_UDT` through `setinputsizes()` are buffered in memory instead of streamed. | Bind `xml` values as ordinary strings. |
+| **Non-Unicode string parameters** | Strings bound as `char` / `varchar` (through `setinputsizes()` or `setencoding(ctype=SQL_CHAR)`) can be encoded incorrectly for code page 437, code page 850, and UTF-8 collations. | Use the default string binding. |
+| **Legacy code-page decoding on Windows** | With `setdecoding(SQL_CHAR, encoding="cp1252")` or another legacy code page, text can be decoded incorrectly or returned as `bytes`, because the driver returns `char` / `varchar` data as UTF-8. | Use the default: `conn.setdecoding(mssql_python.SQL_CHAR)`. |
+| **`Connection.getinfo()`** | `SQL_USER_NAME` returns the login, not the database user. Some capability values and packet-size-based limits differ from `msodbcsql18`. | Use `SELECT USER_NAME()` for the database user. |
+| **Out-of-memory failures** | Some driver allocation failures end the Python process instead of raising `MemoryError`. ([#484](https://github.com/microsoft/mssql-rs/issues/484)) | Limit the size of values you send and fetch. |
+| **Large-value read performance** | In one benchmark, chunked reads of `varchar(max)` / `nvarchar(max)` data were slightly slower than with `msodbcsql18`. ([#473](https://github.com/microsoft/mssql-rs/issues/473)) | Benchmark your workload. |
+
+This list is not exhaustive.
+
+## Reporting problems
+
+If you hit a bug, select `msodbcsql18`, restart the process, and check whether
+the behavior still happens. Also remove any conflicting Python-side provider
+assignment. The comparison helps isolate the problem; it does not by itself
+prove its cause. Please include the output of
+`mssql_python.get_native_provider_info()`, your platform, and the failing SQL or
+error message:
+
+- Rust driver issues: <https://github.com/microsoft/mssql-rs/issues>
+- `mssql-python` issues: <https://github.com/microsoft/mssql-python/issues>
+
+## See also
+
+- [Installation](https://github.com/microsoft/mssql-python/wiki/Installation)
+- [Connecting Application to SQL Database](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database)
+- [Data Type Conversion](https://github.com/microsoft/mssql-python/wiki/Data-Type-Conversion)
+- [Known Issues and Unsupported Features](https://github.com/microsoft/mssql-python/wiki/Known-Issues-and-Unsupported-Features)
