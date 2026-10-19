@@ -5,8 +5,8 @@
 | `msodbcsql18` | Microsoft ODBC Driver 18 for SQL Server, the established C++ driver | Default, unchanged |
 | `mssql-odbc` | A new ODBC driver written in Rust | **Preview**, opt-in |
 
-This page covers what works today when you opt in to `mssql-odbc`, and what
-differs from `msodbcsql18`.
+This page covers `mssql-odbc` **0.3.0**, the version currently used by
+`mssql-python`, and what differs from `msodbcsql18`.
 
 > **Note:** `mssql-odbc` is under active development and validation. It is not
 > yet a complete replacement for Microsoft ODBC Driver 18, so keep
@@ -120,7 +120,8 @@ Check these differences before switching a workload from `msodbcsql18`.
 | **Microsoft Entra integrated authentication** | `Authentication=ActiveDirectoryIntegrated` is not supported. Windows authentication (`Trusted_Connection=Yes`) is unaffected. | Use another Entra method, or keep `msodbcsql18`. |
 | **Microsoft Entra password authentication** | `Authentication=ActiveDirectoryPassword` is not supported, and support is not planned because this method cannot satisfy MFA. SQL authentication (`UID` / `PWD`) is unaffected. | Use another Entra method, such as a service principal, managed identity, or access token. |
 | **`attrs_before` settings** | Authentication, application intent, and multi-subnet failover can't be set as numeric attributes. Statement attributes other than query timeout are rejected. | Use the equivalent connection-string keywords. |
-| **Multi-address hosts** | Transparent Network IP Resolution (TNIR) is not supported, and `TransparentNetworkIPResolution` is ignored. Addresses are tried one at a time, so an unreachable address can delay the connection. Server-assisted DNS caching and enhanced routing are not negotiated. | Set `MultiSubnetFailover=Yes` for availability group listeners and other multi-address hosts. |
+| **Connection-operation timeout** | `set_attr(SQL_ATTR_CONNECTION_TIMEOUT, ...)` accepts and stores the value, but it does not enforce a timeout in 0.3.0. | Use `connect(timeout=...)` for login and `Connection.timeout` for statements; neither is a general connection-operation deadline. |
+| **Multi-address hosts** | `msodbcsql18` enables Transparent Network IP Resolution (TNIR) by default; `mssql-odbc` does not support it. `mssql-python` rejects the `TransparentNetworkIPResolution` connection-string keyword with either provider. Without `MultiSubnetFailover=Yes`, addresses are tried one at a time, so an unreachable address can delay the connection. Server-assisted DNS caching and enhanced routing are not negotiated. | Set `MultiSubnetFailover=Yes` for availability group listeners and other multi-address hosts. |
 | **Transient DNS failures** | If a DNS lookup fails, the driver doesn't fall back to the last successful address. ([#457](https://github.com/microsoft/mssql-rs/issues/457)) | Retry the connection. |
 | **Data classification** | Sensitivity classification metadata is not available, and `SQL_COPT_SS_DATACLASSIFICATION_VERSION` (`1400`) is not supported. | Query `sys.sensitivity_classifications`. |
 | **Multithreading** | Multithreaded use has not been validated. | Keep `msodbcsql18` for multithreaded workloads. |
@@ -128,9 +129,10 @@ Check these differences before switching a workload from `msodbcsql18`.
 | **Cancelling a running statement** | A running query or fetch can't be interrupted. For example, closing an `arrow_reader()` doesn't stop a read in progress on another thread. | Use `Connection.timeout` to limit long-running statements. |
 | **Unread results** | Closing a cursor, or running another statement, reads and discards remaining results instead of cancelling them, which can be slow. Closing a cursor that used a prepared statement ignores `Connection.timeout` and can hang if the server stops responding. ([#546](https://github.com/microsoft/mssql-rs/issues/546)) | Fetch only the rows you need, for example with `TOP`. |
 | **Large `xml` and UDT parameters** | Values bound as `SQL_SS_XML` or `SQL_SS_UDT` through `setinputsizes()` are buffered in memory instead of streamed. | Bind `xml` values as ordinary strings. |
+| **Empty `image` values** | An empty, non-NULL SQL Server `image` value is returned as `None` instead of `b""`. | Read `CAST(image_column AS varbinary(max))`, or use `msodbcsql18` when the empty/NULL distinction matters. |
 | **Non-Unicode string parameters** | Strings bound as `char` / `varchar` (through `setinputsizes()` or `setencoding(ctype=SQL_CHAR)`) can be encoded incorrectly for code page 437, code page 850, and UTF-8 collations. | Use the default string binding. |
 | **Legacy code-page decoding on Windows** | With `setdecoding(SQL_CHAR, encoding="cp1252")` or another legacy code page, text can be decoded incorrectly or returned as `bytes`, because the driver returns `char` / `varchar` data as UTF-8. | Use the default: `conn.setdecoding(mssql_python.SQL_CHAR)`. |
-| **`Connection.getinfo()`** | `SQL_USER_NAME` returns the login, not the database user. Some capability values and packet-size-based limits differ from `msodbcsql18`. | Use `SELECT USER_NAME()` for the database user. |
+| **`Connection.getinfo()`** | `SQL_USER_NAME` returns the connection-string `UID`, not the database user; it is empty when no `UID` reaches the driver. Some capability values and packet-size-based limits differ from `msodbcsql18`. | Use `SELECT USER_NAME()` for the database user. |
 | **Out-of-memory failures** | Some driver allocation failures end the Python process instead of raising `MemoryError`. ([#484](https://github.com/microsoft/mssql-rs/issues/484)) | Limit the size of values you send and fetch. |
 | **Large-value read performance** | In one benchmark, chunked reads of `varchar(max)` / `nvarchar(max)` data were slightly slower than with `msodbcsql18`. ([#473](https://github.com/microsoft/mssql-rs/issues/473)) | Benchmark your workload. |
 
@@ -147,6 +149,21 @@ error message:
 
 - Rust driver issues: <https://github.com/microsoft/mssql-rs/issues>
 - `mssql-python` issues: <https://github.com/microsoft/mssql-python/issues>
+
+For Rust-driver diagnostics, set these variables before starting Python and
+reproduce the problem with `mssql-odbc` selected. For example, in PowerShell:
+
+```powershell
+$env:MSSQL_TDS_TRACE = "true"
+$env:MSSQL_TDS_TRACE_LEVEL = "warn,mssqlodbc=debug"
+$env:MSSQL_TDS_TRACE_DIR = "./traces"
+```
+
+`MSSQL_TDS_TRACE` enables tracing, `MSSQL_TDS_TRACE_LEVEL` selects the log
+filter, and `MSSQL_TDS_TRACE_DIR` writes per-process files instead of stderr.
+Restart Python after changing these settings. Traces can contain SQL text and
+parameter values: review and redact sensitive data before sharing relevant
+excerpts, and disable tracing after diagnosis.
 
 ## See also
 
