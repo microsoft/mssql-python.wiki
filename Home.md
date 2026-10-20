@@ -16,6 +16,7 @@ Welcome to the mssql-python wiki!
 - [Data Type Conversions](https://github.com/microsoft/mssql-python/wiki/Data-Type-Conversion)
 - [Database Transactions](https://github.com/microsoft/mssql-python/wiki/Database-Transaction-Management)
 - [Calling Stored Procedures](https://github.com/microsoft/mssql-python/wiki/Calling-Stored-Procedures)
+- [Using the mssql‐odbc driver](https://github.com/microsoft/mssql-python/wiki/Using-the-mssql%E2%80%90odbc-driver-(Preview))
 - [Build mssql-python From Source](https://github.com/microsoft/mssql-python/wiki/Build-From-Source)
 - [Known Issues and Unsupported Features](https://github.com/microsoft/mssql-python/wiki/Known-Issues-and-Unsupported-Features)
 
