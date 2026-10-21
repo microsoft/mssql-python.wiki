@@ -41,11 +41,15 @@ If you install with `--no-deps` or from a private index, install
 Select the provider **before the first connection**, either with an environment
 variable:
 
-```bash
-# PowerShell
-$env:MSSQL_PYTHON_NATIVE_PROVIDER = "mssql-odbc"
+PowerShell:
 
-# bash, zsh
+```powershell
+$env:MSSQL_PYTHON_NATIVE_PROVIDER = "mssql-odbc"
+```
+
+Bash or Zsh:
+
+```bash
 export MSSQL_PYTHON_NATIVE_PROVIDER=mssql-odbc
 ```
 
@@ -57,21 +61,20 @@ import mssql_python
 mssql_python.native_provider = "mssql-odbc"
 ```
 
-Then connect as usual:
+Connect by using your application's existing connection string. Keep certificate validation enabled (`Encrypt=yes;TrustServerCertificate=no`). For authentication and certificate setup, see [Connecting Application to SQL Database](https://github.com/microsoft/mssql-python/wiki/Connection-to-SQL-Database) and [Connection](https://github.com/microsoft/mssql-python/wiki/Connection).
 
 ```python
-connection = mssql_python.connect(
-    "Server=localhost,1433;Database=testdb;UID=sa;PWD=<password>;"
-    "Encrypt=Yes;TrustServerCertificate=Yes"
-)
+connection = mssql_python.connect(connection_string)
 ```
 
-> **Note:** The environment variable wins when both are set, and a conflicting
-> assignment raises a `RuntimeWarning`. The choice is frozen once the driver
-> loads, so changing it after the first connection is ignored (also with a
-> `RuntimeWarning`). Call `mssql_python.get_native_provider_info()` to see the
-> provider details. Before connecting, this reports the selection, not proof
-> that the native driver has loaded successfully.
+The driver applies these rules when selecting the provider:
+
+- The `MSSQL_PYTHON_NATIVE_PROVIDER` environment variable takes precedence over `native_provider`. A conflicting attribute assignment emits `RuntimeWarning`.
+- Selection becomes fixed after connection-string validation and immediately before the native connection is constructed. A subsequent connection failure doesn't clear the selection. An earlier connection-string parsing error or missing provider package doesn't fix the selection. After selection is fixed, changing `native_provider` to a different provider emits `RuntimeWarning` and has no effect. Restart the process to switch providers.
+- An unrecognized provider name raises `ValueError`; the driver doesn't fall back to the default provider. An unknown name assigned to `native_provider` raises immediately. An unknown name in the environment variable raises when you attempt to connect.
+- Set `native_provider` to `None` to clear the attribute selection before it becomes fixed. The environment variable still takes precedence.
+
+Call `mssql_python.get_native_provider_info()` to inspect the selected provider, selection source, and whether selection is fixed. Before connecting, this reports the selection, not proof that the native driver has loaded successfully.
 
 To go back, set the variable to `msodbcsql18`, or unset it and remove any
 `native_provider` assignment from your code (or set it to `"msodbcsql18"`).
