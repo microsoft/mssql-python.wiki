@@ -28,8 +28,8 @@ CPython 3.10 and later:
 
 ## Enabling the driver
 
-`mssql-python` already depends on `mssql-python-rs`, so a normal install brings
-the Rust driver with it:
+The `mssql-python` package depends on `mssql-python-rs`, so a normal installation
+brings the Rust driver with it:
 
 ```bash
 pip install mssql-python
