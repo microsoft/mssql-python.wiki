@@ -8,7 +8,8 @@
 This article covers `mssql-odbc` **0.3.0**, the version currently used by
 `mssql-python`, and what differs from `msodbcsql18`.
 
-> **Note:** `mssql-odbc` is under active development and validation. It's not
+> [!NOTE]
+> `mssql-odbc` is under active development and validation. It's not
 > yet a complete replacement for Microsoft ODBC Driver 18. Keep
 > `msodbcsql18` as your production default for now. The development team plans to close the preview
 > gaps in upcoming releases, except for intentional exclusions explicitly
